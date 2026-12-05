@@ -71,11 +71,16 @@ export const REMOTE_KEYS: readonly RemoteKeyDefinition[] = [
     max: 90,
   },
   {
+    // Varsayılan açık, çünkü bu değer hem "ayar yok" hem de
+    // "sunucuya ulaşılamadı" durumunda geçerli oluyor. Kapalıyken
+    // yapılandırmanın yazılmamış olması reklamların hiç
+    // görünmemesi demekti; gelir modeli sessizce kapanıyordu.
+    // Kapatmak paneldeki bilinçli bir karar olsun.
     key: 'ads.enabled',
     label: 'Reklamlar açık',
     description: 'Ücretsiz kullanıcılara reklam gösterilsin mi.',
     type: 'boolean',
-    defaultValue: false,
+    defaultValue: true,
   },
   {
     key: 'ads.interstitial_every',

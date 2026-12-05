@@ -6,7 +6,9 @@ import {
   type RemoteKeyDefinition,
   type RemoteValue,
 } from '@neuropeak/core';
-import { useMemo, useState } from 'react';
+import { useActionState, useMemo, useState } from 'react';
+
+import { REMOTE_IDLE, saveRemoteConfig } from '@/app/remote/actions';
 
 /**
  * Uzaktan yapılandırma düzenleyicisi.
@@ -18,17 +20,39 @@ import { useMemo, useState } from 'react';
  *
  * Değişen alanlar işaretleniyor: on anahtarlık bir formda neyi
  * değiştirdiğini hatırlamak zor.
+ *
+ * Kaydet yalnızca değişenleri değil, veritabanında satırı olmayan
+ * anahtarları da yazıyor. "Satırı yok" ile "varsayılan yazılı" aynı
+ * şey değil: ilkinde uygulama kodun varsayılanına düşüyor ve o
+ * varsayılan bir sonraki sürümde değişebilir. Paneldeki değeri
+ * kalıcı kılmanın yolu satırı yazmak.
  */
 export function RemoteConfigForm({
   definitions,
   values,
   canSave,
+  source,
+  missing,
 }: {
   definitions: readonly RemoteKeyDefinition[];
   values: RemoteConfig;
   canSave: boolean;
+  source: 'live' | 'defaults';
+  missing: readonly string[];
 }) {
   const [draft, setDraft] = useState<Record<string, RemoteValue>>({ ...values });
+  const [state, action, pending] = useActionState(saveRemoteConfig, REMOTE_IDLE);
+
+  // Kaydetme sonrası sunucu sayfayı yeniliyor ve `values` değişiyor;
+  // taslak o yeni temele oturmalı, yoksa kaydedilmiş bir değer
+  // "değişti" olarak kalır. React'in prop değişiminde state
+  // düzeltme deseni: ek bir efekt gerekmiyor.
+  const signature = JSON.stringify(values);
+  const [baseline, setBaseline] = useState(signature);
+  if (baseline !== signature) {
+    setBaseline(signature);
+    setDraft({ ...values });
+  }
 
   const invalid = useMemo(
     () =>
@@ -43,13 +67,52 @@ export function RemoteConfigForm({
     [definitions, draft, values],
   );
 
+  const missingSet = useMemo(() => new Set(missing), [missing]);
+
+  // Yazılacaklar: değişenler ve satırı olmayanlar.
+  const willWrite = useMemo(
+    () =>
+      definitions.filter(
+        (definition) =>
+          draft[definition.key] !== values[definition.key] || missingSet.has(definition.key),
+      ),
+    [definitions, draft, values, missingSet],
+  );
+
   return (
-    <div>
+    <form action={action}>
+      {willWrite.map((definition) => (
+        <input
+          key={definition.key}
+          type="hidden"
+          name={definition.key}
+          value={String(draft[definition.key])}
+        />
+      ))}
+
+      {source === 'defaults' && canSave && (
+        <p className="mb-sm rounded-md border border-border bg-surface-sunken p-sm text-caption text-fg-muted">
+          Değerler okunamadı; ekranda koddaki varsayılanlar var. Kaydetmek yine de çalışıyor ama
+          önce sayfayı yenileyip canlı değerleri görmek iyi olur.
+        </p>
+      )}
+
+      {source === 'live' && missing.length > 0 && (
+        <p className="mb-sm rounded-md border border-warning bg-surface-sunken p-sm text-caption text-fg-muted">
+          <strong className="font-semibold">
+            {missing.length} anahtarın veritabanında satırı yok.
+          </strong>{' '}
+          Uygulama onlar için koddaki varsayılanı kullanıyor. Kaydet bu satırları da yazıyor,
+          böylece değer bir sonraki sürümde varsayılan değiştiğinde de aynı kalır.
+        </p>
+      )}
+
       <ul className="space-y-sm">
         {definitions.map((definition) => {
           const value = draft[definition.key];
           const isChanged = value !== values[definition.key];
           const isInvalid = !isValidRemoteValue(definition, value ?? '');
+          const isMissing = missingSet.has(definition.key);
 
           return (
             <li
@@ -67,11 +130,18 @@ export function RemoteConfigForm({
                   <p className="mt-0.5 font-mono text-caption text-fg-subtle">{definition.key}</p>
                 </div>
 
-                {isChanged && (
-                  <span className="shrink-0 rounded-pill bg-brand px-xs py-0.5 text-overline font-semibold tracking-wide text-on-brand uppercase">
-                    Değişti
-                  </span>
-                )}
+                <div className="flex shrink-0 flex-wrap justify-end gap-xs">
+                  {isMissing && (
+                    <span className="rounded-pill bg-surface-sunken px-xs py-0.5 text-overline font-semibold tracking-wide text-fg-muted uppercase">
+                      Satırı yok
+                    </span>
+                  )}
+                  {isChanged && (
+                    <span className="rounded-pill bg-brand px-xs py-0.5 text-overline font-semibold tracking-wide text-on-brand uppercase">
+                      Değişti
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="mt-sm">
@@ -98,21 +168,37 @@ export function RemoteConfigForm({
 
       <div className="mt-lg flex flex-wrap items-center gap-sm">
         <button
-          type="button"
-          disabled={!canSave || invalid.length > 0 || changed.length === 0}
+          type="submit"
+          disabled={!canSave || pending || invalid.length > 0 || willWrite.length === 0}
           className="rounded-md bg-brand px-md py-1.5 text-bodysmall font-medium text-on-brand disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Kaydet{changed.length > 0 ? ` (${changed.length})` : ''}
+          {pending
+            ? 'Kaydediliyor…'
+            : `Kaydet${willWrite.length > 0 ? ` (${willWrite.length})` : ''}`}
         </button>
 
         <button
           type="button"
-          disabled={changed.length === 0}
+          disabled={pending || changed.length === 0}
           onClick={() => setDraft({ ...values })}
           className="rounded-md border border-border px-md py-1.5 text-bodysmall disabled:cursor-not-allowed disabled:opacity-50"
         >
           Geri al
         </button>
+
+        {state.status === 'saved' && (
+          <p role="status" className="text-bodysmall text-success">
+            {state.written === undefined
+              ? 'Kaydedildi.'
+              : `${state.written} anahtar kaydedildi. Uygulama bunu sonraki açılışta okuyor.`}
+          </p>
+        )}
+
+        {state.status === 'error' && (
+          <p role="alert" className="text-bodysmall text-danger">
+            {state.message}
+          </p>
+        )}
 
         {!canSave && (
           <span className="text-caption text-fg-muted">
@@ -120,7 +206,7 @@ export function RemoteConfigForm({
           </span>
         )}
       </div>
-    </div>
+    </form>
   );
 }
 
