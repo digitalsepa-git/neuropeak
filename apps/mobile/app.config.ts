@@ -32,14 +32,26 @@ const apsEnvironment = apsEnvironmentFor(process.env.EAS_BUILD_PROFILE);
 export default ({ config }: ConfigContext): ExpoConfig => {
   const plugins = [...(config.plugins ?? [])];
 
+  /**
+   * `userTrackingUsageDescription` bilerek verilmiyor.
+   *
+   * Verilseydi eklenti `NSUserTrackingUsageDescription`i Info.plist'e
+   * yazardı ve uygulama izleme izni isteyebilirdi. İstemiyoruz:
+   * reklamlar her yerde kişiselleştirilmemiş isteniyor
+   * (`src/lib/ads/admob.ts`), yani izlemeye dayanan bir şey yok.
+   * Metin dursaydı App Privacy anketinde "izleme yok" demek
+   * tutarsız görünürdü — Apple izin metnini uygulamanın niyeti
+   * olarak okuyor.
+   *
+   * Bedeli açık: kişiselleştirilmiş reklam daha çok kazandırıyor.
+   * Karşılığında ne izin ekranı çıkıyor, ne de ankette izleme
+   * beyanı gerekiyor.
+   */
   plugins.push([
     'react-native-google-mobile-ads',
     {
       iosAppId: appIds.ios,
       androidAppId: appIds.android,
-      // iOS'ta izleme izni istenmeden önce kullanıcıya gösterilen metin.
-      userTrackingUsageDescription:
-        'İzin verirsen reklamlar ilgi alanlarına göre seçilir. Reddetsen de uygulamanın tüm özellikleri açık kalır.',
     },
   ]);
 
