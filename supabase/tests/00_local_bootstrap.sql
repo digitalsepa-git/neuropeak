@@ -58,11 +58,22 @@ grant usage on schema auth to anon, authenticated, service_role;
 grant select on auth.users to service_role;
 
 grant usage on schema public to anon, authenticated, service_role;
-grant all on all tables in schema public to anon, authenticated, service_role;
-grant all on all sequences in schema public to anon, authenticated, service_role;
+
+-- Barındırılan Supabase, yeni projelerde `anon` ve `authenticated`
+-- rollerine yalnızca bunları veriyor. Okuma/yazma izinleri
+-- `20261205190000_role_grants.sql` migration'ından geliyor; burada da
+-- aynı cimrilikle başlamak testlerin gerçeği yansıtmasını sağlıyor.
+-- Eskiden burası her izni peşinen veriyordu ve o yüzden izinlerin
+-- migration'larda hiç olmadığı ancak canlı projede fark edildi.
+alter default privileges in schema public
+grant references, trigger, truncate on tables to anon, authenticated;
+
+-- `service_role` RLS'i atlar ve yalnızca sunucu tarafında kullanılır.
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
 
 alter default privileges in schema public
-grant all on tables to anon, authenticated, service_role;
+grant all on tables to service_role;
 
 alter default privileges in schema public
-grant all on sequences to anon, authenticated, service_role;
+grant all on sequences to service_role;
