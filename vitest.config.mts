@@ -6,6 +6,9 @@ export default defineConfig({
       'packages/*/src/**/*.test.ts',
       'apps/mobile/src/**/*.test.ts',
       'apps/admin/src/**/*.test.ts',
+      // Edge Function'ın saf bölümü. `index.ts` Deno'ya bağlı ve
+      // buradan çalışmaz; karar veren kod bilerek ondan ayrıldı.
+      'supabase/functions/**/*.test.ts',
     ],
     environment: 'node',
     coverage: {
