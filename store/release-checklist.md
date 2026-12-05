@@ -12,8 +12,11 @@ Supabase artık bağlı; kalanların hepsi Apple tarafında.
 
 İlk TestFlight derlemesi (1.0.0, build 3) bunlar **olmadan** çıktı;
 bilerek, inceleme için değişken sayısını azaltmak ve zinciri erken
-görmek için. **Üçü de kapandı** — ama ancak bundan sonraki derlemede
-etkili olacaklar, çünkü hiçbiri build 3'te yoktu.
+görmek için. **Üçü de kapandı.** Ama 3 Kasım 2026'daki son üretim
+derlemesi (build 7) de üçünü taşımıyordu; değişkenler ondan sonra
+tanımlandı. Yani üçünün birden içinde olduğu ilk derleme 5 Aralık
+2026'da başlatıldı ve EAS günlüğü dokuz değişkeni de yüklediğini
+söylüyor.
 
 1. ~~**Supabase bağlı olacak.**~~ 5 Aralık 2026'da proje Pro'ya
    geçti, on bir migration ve içerik uygulandı, yönetici hesabı
@@ -26,8 +29,10 @@ etkili olacaklar, çünkü hiçbiri build 3'te yoktu.
    bağlantısı bekliyor, ama bunlar incelemeyi engellemiyor.
    → madde 5.
 
-Dokuz ortam değişkeninin üçü de (production, preview, development)
-eksiksiz. `.env` git tarafından yok sayıldığı için bulut derlemesine
+Dokuz ortam değişkeni üç ortamda da (production, preview,
+development) eksiksiz. Hangi ortamın kullanılacağı artık
+`eas.json`'da her profilde açıkça yazıyor; eskiden EAS bunu
+çıkarsıyordu ve yalnızca `production-simulator` profilinde yazılıydı. `.env` git tarafından yok sayıldığı için bulut derlemesine
 ulaşmıyor; belirleyici olan EAS'teki değerler.
 
 ## Kodda hazır olanlar
