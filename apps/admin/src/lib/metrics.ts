@@ -38,14 +38,52 @@ export type RetentionRow = {
   readonly returned: number;
 };
 
+export type CountryRow = {
+  /** ISO 3166-1 alpha-2; `ZZ` "ülkesi bilinmiyor" demek. */
+  readonly code: string;
+  readonly users: number;
+  readonly proUsers: number;
+  readonly active7d: number;
+  /** Toplam kullanıcıya oranı (0–1). */
+  readonly share: number;
+};
+
 export type Metrics = {
   readonly overview: Overview | null;
   readonly funnel: readonly FunnelRow[];
   readonly retention: readonly RetentionRow[];
+  readonly countries: readonly CountryRow[];
 };
 
 /** Hiçbir şey okunamadığında: her yer "—". */
-export const NO_METRICS: Metrics = { overview: null, funnel: [], retention: [] };
+export const NO_METRICS: Metrics = {
+  overview: null,
+  funnel: [],
+  retention: [],
+  countries: [],
+};
+
+/**
+ * Ülke satırlarına pay ekler.
+ *
+ * Payda toplam kullanıcı: ülkesi bilinmeyenler de içinde. Onları
+ * dışarıda bırakmak, "kullanıcıların yüzde 80'i Türkiye'den" gibi
+ * bir cümleyi sessizce şişirirdi — veri eksikken oran da eksik
+ * bilinmeli.
+ */
+export function toCountryRows(
+  rows: readonly { country_code: string; users: number; pro_users: number; active_7d: number }[],
+): readonly CountryRow[] {
+  const total = rows.reduce((sum, row) => sum + Number(row.users), 0);
+
+  return rows.map((row) => ({
+    code: row.country_code,
+    users: Number(row.users),
+    proUsers: Number(row.pro_users),
+    active7d: Number(row.active_7d),
+    share: total === 0 ? 0 : Number(row.users) / total,
+  }));
+}
 
 export function toFunnelRows(
   rows: readonly { event: string; users: number }[],
@@ -70,10 +108,11 @@ export async function fetchMetrics(): Promise<Metrics> {
   const supabase = await createClient();
   if (supabase === null) return NO_METRICS;
 
-  const [overview, funnel, retention] = await Promise.all([
+  const [overview, funnel, retention, countries] = await Promise.all([
     supabase.rpc('admin_overview'),
     supabase.rpc('admin_funnel'),
     supabase.rpc('admin_retention'),
+    supabase.rpc('admin_countries'),
   ]);
 
   const row = (overview.data as { [key: string]: number }[] | null)?.[0];
@@ -101,5 +140,16 @@ export async function fetchMetrics(): Promise<Metrics> {
             cohort: item.cohort,
             returned: item.returned,
           })),
+    countries:
+      countries.error !== null
+        ? []
+        : toCountryRows(
+            (countries.data ?? []) as {
+              country_code: string;
+              users: number;
+              pro_users: number;
+              active_7d: number;
+            }[],
+          ),
   };
 }

@@ -78,6 +78,21 @@ ulaşmıyor; belirleyici olan EAS'teki değerler.
   push kampanyası bestecisi ve segment kitle sayaçları.
 - Sayılar veritabanında hesaplanıyor; panel ham olay satırı okumuyor.
 - Uzaktan kontrol sayfası canlı değerleri okuyor ve yazıyor.
+- Kullanıcılar ekranında ülke dağılımı: kullanıcı, PRO ve yedi
+  günde aktif sayısı ülke başına.
+
+**Ülke nereden geliyor.** `profiles.country_code` şemada baştan beri
+vardı, küresel sıralama onu gösteriyordu ve hiçbir kod ona
+yazmıyordu. Artık uygulama açılışta cihazın **bölge ayarını**
+yazıyor: konum servisi kullanılmıyor, izin istenmiyor ve App
+Privacy'ye yeni bir madde girmiyor. Değer bu yüzden "yaklaşık
+ülke" — yurt dışındaki biri telefonunu kendi ülkesinin ayarlarıyla
+kullanıyorsa orada görünüyor; panel bunu kendi altında yazıyor.
+Ülkesi bilinmeyenler dağılımdan atılmıyor, "bilinmiyor" satırında
+sayılıyor ki pay sessizce şişmesin.
+
+Bu alan **yeni bir derleme ister**: 8. derleme ülkeyi yazmıyor, o
+yüzden bugünkü kayıtların hepsi "bilinmiyor".
 
 **Yetki nerede duruyor.** Panelde `service_role` anahtarı yok; her
 sorgu yöneticinin kendi oturumuyla gidiyor ve izin RLS'te yazılı.
