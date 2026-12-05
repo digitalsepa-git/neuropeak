@@ -323,13 +323,25 @@ sunulmuyor.
 
 ## Yayını engellemeyen bilinen eksikler
 
-**Bildirim gönderilemiyor.** Zincirin üç halkası hazır: uygulama
-jetonu kaydediyor, panel kampanyayı taslak olarak saklıyor, segment
-kuralı kitleye çevriliyor. Dördüncüsü — taslağı alıp Expo'nun push
-servisine yollayan Edge Function — yazılmadı. Dağıtılmış bir
-Supabase projesi olmadan ne yazılabilir ne denenebilirdi; proje
-açıldıktan sonra yapılacak ilk iş bu. Panel kullanıcıya "gönderim
-henüz yok" diyor, gönderebiliyormuş gibi davranmıyor.
+**Bildirim gönderilemiyor — işlev yazıldı, dağıtılmadı.** Zincirin
+üç halkası baştan hazırdı: uygulama jetonu kaydediyor, panel
+kampanyayı taslak olarak saklıyor, segment kuralı kitleye
+çevriliyor. Dördüncüsü — taslağı alıp Expo'ya yollayan Edge
+Function — artık `supabase/functions/send-push/` altında. Karar
+veren saf bölümü testli; akışı gerçek bir projede denenmedi.
+
+Dağıtmak için Supabase CLI'ın NeuroPeak hesabına bağlı olması
+gerekiyor; adımlar `supabase/functions/send-push/README.md` içinde.
+Dağıtılana kadar panel hâlâ haklı olarak "gönderim henüz yok"
+diyor — paneldeki gönder düğmesi, işlev canlıda denendikten sonra
+eklenecek.
+
+İki tasarım boşluğu bu sırada ortaya çıktı: `local_hour` alanı
+"kullanıcının kendi saati" diyor ama hiçbir tabloda zaman dilimi
+tutulmuyor, yani saatli gönderim yapılamıyor (işlev böyle bir
+kampanyayı reddediyor); ve Expo'nun "kabul edildi" bileti cihaza
+ulaştığı anlamına gelmiyor — kesin sonuç makbuzla geliyor, onu okuyan
+kod yok.
 
 **Panelden içerik eklenemiyor, silinemiyor.** Var olan içerik
 düzenlenebiliyor; yeni oyun/test/soru eklemek ve silmek yok. İçerik
