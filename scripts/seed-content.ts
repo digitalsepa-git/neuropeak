@@ -22,6 +22,7 @@ import {
   BADGES,
   CONTENT_TESTS,
   DAILY_TASKS,
+  DEFAULT_SEGMENTS,
   GAME_CATALOGUE,
   PROFILE_TESTS,
   brainAgeTest,
@@ -550,6 +551,44 @@ ${deactivateMissing(
 )}`;
 }
 
+/**
+ * Segmentler.
+ *
+ * Panelin bildirim bestecisi segment listesini koddan okuyor ama
+ * kaydettiği kampanya `segments` tablosuna yabancı anahtarla bağlı.
+ * Tablo boşken panelden segmentli bir kampanya kaydetmek yabancı
+ * anahtar hatasıyla düşüyordu; segmentlerin de içerik gibi
+ * tohumlanması gerekiyor.
+ */
+function segmentsSql(): string {
+  const rows = DEFAULT_SEGMENTS.map((segment) =>
+    [
+      text(segment.id),
+      text(segment.title),
+      nullableText(segment.description),
+      text(segment.match),
+      json(segment.rules),
+    ].join(', '),
+  );
+
+  return `insert into public.segments (
+  id, title, description, match_mode, rules
+) values
+${values(rows)}
+on conflict (id) do update set
+  title = excluded.title,
+  description = excluded.description,
+  match_mode = excluded.match_mode,
+  rules = excluded.rules,
+  is_active = true;
+
+${deactivateMissing(
+  'segments',
+  'id',
+  DEFAULT_SEGMENTS.map((segment) => segment.id),
+)}`;
+}
+
 export function buildSeedSql(): string {
   const parts = [
     gamesSql(),
@@ -563,6 +602,7 @@ export function buildSeedSql(): string {
     profileOutcomesSql(),
     badgesSql(),
     tasksSql(),
+    segmentsSql(),
   ];
 
   return [
@@ -606,6 +646,7 @@ function main(): void {
     `${PROFILE_TESTS.length} profil testi`,
     `${BADGES.length} rozet`,
     `${DAILY_TASKS.length} görev`,
+    `${DEFAULT_SEGMENTS.length} segment`,
   ];
   console.error(`Yazıldı: ${counts.join(', ')}.`);
 }
