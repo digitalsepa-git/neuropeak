@@ -2,6 +2,7 @@ import { DEFAULT_SEGMENTS } from '@neuropeak/content';
 import { describeRule } from '@neuropeak/core';
 import Link from 'next/link';
 
+import { CountryTable } from '@/components/country-table';
 import { Shell } from '@/components/shell';
 import { contentMode } from '@/lib/content-mode';
 import { NO_METRICS, fetchMetrics } from '@/lib/metrics';
@@ -24,7 +25,7 @@ function Stat({ label, value }: { label: string; value: string }) {
  * sayısı göstermek, panelin en yanıltıcı yeri olurdu.
  */
 export default async function UsersPage() {
-  const { overview } = contentMode === 'live' ? await fetchMetrics() : NO_METRICS;
+  const { overview, countries } = contentMode === 'live' ? await fetchMetrics() : NO_METRICS;
 
   return (
     <Shell
@@ -35,6 +36,11 @@ export default async function UsersPage() {
         <Stat label="Haftalık aktif" value={overview === null ? '—' : `${overview.weeklyActive}`} />
         <Stat label="PRO üye" value={overview === null ? '—' : `${overview.subscribers}`} />
         <Stat label="Bugün yeni" value={overview === null ? '—' : `${overview.newToday}`} />
+      </section>
+
+      <section className="mb-xl">
+        <h2 className="mb-md text-subheading font-semibold">Nereden geliyorlar</h2>
+        <CountryTable rows={countries} />
       </section>
 
       <p className="mb-lg text-bodysmall text-fg-muted">

@@ -406,6 +406,8 @@ export {
   type Localized,
 } from './i18n/language';
 
+export { firstCountryCode, normalizeCountryCode } from './i18n/country';
+
 export {
   FIGURE_ATTRIBUTES,
   FIGURE_LAYOUTS,
