@@ -77,6 +77,27 @@ ulaşmıyor; belirleyici olan EAS'teki değerler.
   soru, görev, rozet üst bilgileri); kullanıcı ve analitik ekranları;
   push kampanyası bestecisi ve segment kitle sayaçları.
 - Sayılar veritabanında hesaplanıyor; panel ham olay satırı okumuyor.
+- Uzaktan kontrol sayfası canlı değerleri okuyor ve yazıyor.
+
+**Yetki nerede duruyor.** Panelde `service_role` anahtarı yok; her
+sorgu yöneticinin kendi oturumuyla gidiyor ve izin RLS'te yazılı.
+Kural tek yerde: panel sayfaları gizlemiyor, giriş yapmış ama
+yönetici olmayan birine "bu hesap yönetici değil" diyor ve canlı
+bölümler boş görünüyor — sessizce boş bir panel, bozuk bir panelden
+ayırt edilemez.
+
+Canlı veritabanında, yönetici olmayan ama girişi olan bir kullanıcı
+taklit edilerek denendi:
+
+| Yüzey                                                       | Sonuç                       |
+| ----------------------------------------------------------- | --------------------------- |
+| `profiles`, `push_campaigns`, `admins`                      | 0 satır                     |
+| `admin_overview` / `funnel` / `retention` / `segment_sizes` | "yalnızca yöneticiler"      |
+| İçerik yazma, `app_config` yazma                            | reddedildi                  |
+| İçerik okuma (yayındaki kısım), `app_config` okuma          | açık — uygulamanın ihtiyacı |
+
+Aynı sınır `supabase/tests/01_rls_assertions.sql` içinde sınanıyor,
+yani bir migration ilkeyi gevşetirse CI düşüyor.
 
 ### Belgeler
 
