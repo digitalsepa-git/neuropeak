@@ -256,6 +256,24 @@ Reklamlar henüz yayınlanmıyor, iki sebepten:
    sonra AdMob'da "Add store" ile bağlanması gerekiyor; inceleme
    birkaç gün sürüyor.
 
+**Şalter ayrıca açılmalıydı.** Reklam kimlikleri doluyken bile
+`ads.enabled` kapalıysa hiçbir reklam istenmiyor ve bu anahtar
+`app_config` tablosundan okunuyor. Tablo üretimde bomboştu, kodun
+varsayılanı da `false` idi: yani 8. derleme kimseye reklam
+göstermeyecekti. İki yerden birden düzeltildi — varsayılan `true`
+oldu (bu değer "ayar yok" ve "sunucuya ulaşılamadı" hâllerinde de
+geçerli) ve tohumlama artık on anahtarın hepsini tabloya yazıyor.
+Üretimde doğrulandı: `ads.enabled` satırı `true`. Yüklü 8. derleme
+bunu bir sonraki açılışta okuyor, yeni derleme gerekmiyor.
+
+Panelin `/remote` sayfası da gerçekten çalışıyor artık. Önceden
+koddaki varsayılanları gösteriyordu ve "Kaydet" düğmesinin hiçbir
+işlevi yoktu; şimdi canlı değerleri okuyor ve yöneticinin kendi
+oturumuyla yazıyor. Satırı olmayan anahtarlar işaretleniyor ve
+kaydederken onlar da yazılıyor — "satırı yok" ile "varsayılan
+yazılı" aynı şey değil, ilkinde değer bir sonraki sürümde
+değişebilir.
+
 Yeni reklam birimlerinin sunmaya başlaması bir saati bulabiliyor.
 Kimlikler boşken uygulama reklamsız derleniyordu: reklam birimi
 kimliği olmayınca `admob.ts` hiç reklam istemiyor. Uygulama

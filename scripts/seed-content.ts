@@ -18,6 +18,8 @@
 
 import { execFileSync } from 'node:child_process';
 
+import { REMOTE_KEYS } from '@neuropeak/core';
+
 import {
   BADGES,
   CONTENT_TESTS,
@@ -589,6 +591,30 @@ ${deactivateMissing(
 )}`;
 }
 
+/**
+ * Uzaktan yapılandırmanın başlangıç satırları.
+ *
+ * Tablo boş kaldığında uygulama koddaki varsayılanlara düşüyor ve
+ * panel yöneticiye hiçbir şey göstermiyor — değeri değiştirmek için
+ * önce satırın var olması gerekiyor. Bu bölüm o satırları kuruyor.
+ *
+ * Tek `do nothing` kullanan bölüm bu: diğer tablolarda kaynak
+ * katalog, burada kaynak panel. Yeniden tohumlamak yöneticinin
+ * paneldeki kararını geri almasın; eksik anahtar eklenir, var olan
+ * değere dokunulmaz.
+ */
+function appConfigSql(): string {
+  const rows = REMOTE_KEYS.map((definition) =>
+    [text(definition.key), json(definition.defaultValue), text(definition.description)].join(', '),
+  );
+
+  return `insert into public.app_config (
+  key, value, description
+) values
+${values(rows)}
+on conflict (key) do nothing;`;
+}
+
 export function buildSeedSql(): string {
   const parts = [
     gamesSql(),
@@ -603,6 +629,7 @@ export function buildSeedSql(): string {
     badgesSql(),
     tasksSql(),
     segmentsSql(),
+    appConfigSql(),
   ];
 
   return [
@@ -647,6 +674,7 @@ function main(): void {
     `${BADGES.length} rozet`,
     `${DAILY_TASKS.length} görev`,
     `${DEFAULT_SEGMENTS.length} segment`,
+    `${REMOTE_KEYS.length} yapılandırma anahtarı`,
   ];
   console.error(`Yazıldı: ${counts.join(', ')}.`);
 }

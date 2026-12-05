@@ -1,10 +1,13 @@
-import { DEFAULT_REMOTE_CONFIG, REMOTE_KEYS } from '@neuropeak/core';
+import { REMOTE_KEYS } from '@neuropeak/core';
 
 import { RemoteConfigForm } from '@/components/remote-config-form';
 import { Shell } from '@/components/shell';
+import { fetchRemoteSnapshot } from '@/lib/remote-live';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-export default function RemotePage() {
+export default async function RemotePage() {
+  const snapshot = await fetchRemoteSnapshot();
+
   return (
     <Shell
       title="Uzaktan kontrol"
@@ -12,8 +15,10 @@ export default function RemotePage() {
     >
       <RemoteConfigForm
         definitions={REMOTE_KEYS}
-        values={DEFAULT_REMOTE_CONFIG}
+        values={snapshot.config}
         canSave={isSupabaseConfigured}
+        source={snapshot.source}
+        missing={snapshot.missing}
       />
     </Shell>
   );
