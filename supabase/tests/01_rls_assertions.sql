@@ -20,6 +20,11 @@ begin
 end;
 $$;
 
+-- Uzaktan yapılandırmadan tek anahtar: okuma herkese açık, yazma
+-- yalnızca yöneticide; ikisi de aşağıda sınanıyor.
+insert into public.app_config (key, value, description)
+values ('ads.enabled', 'true'::jsonb, 'Reklam şalteri.');
+
 insert into public.games (id, category, mode, title_tr, title_en, total_levels)
 values
   ('card-match', 'memory', 'levels', 'Kart Eşleme', 'Card Match', 240),
@@ -383,6 +388,24 @@ begin
     update public.badges set star_reward = 999 where id = 'level-5';
     assert not found, 'normal kullanıcı rozeti güncelleyebildi';
   end;
+
+  -- Uzaktan yapılandırma herkese okunur (uygulama açılışta okuyor)
+  -- ama yalnızca yönetici yazar. Panel bu anahtarları yöneticinin
+  -- kendi oturumuyla yazıyor; sınır burada.
+  assert (select count(*) from public.app_config) = 1,
+    'normal kullanıcı yapılandırmayı okuyamıyor';
+
+  begin
+    update public.app_config set value = 'false'::jsonb where key = 'ads.enabled';
+    assert not found, 'normal kullanıcı yapılandırmayı değiştirebildi';
+  end;
+
+  begin
+    insert into public.app_config (key, value) values ('sizma.anahtar', 'true'::jsonb);
+    raise exception 'normal kullanıcı yapılandırmaya anahtar ekleyebildi';
+  exception
+    when insufficient_privilege then null;
+  end;
 end;
 $$;
 
@@ -421,6 +444,21 @@ begin
   delete from public.games where id = 'new-game';
   assert (select count(*) from public.games where id = 'new-game') = 0,
     'yönetici oyun silemedi';
+
+  -- Panelin `/remote` sayfasının yaptığı upsert: var olan anahtarı
+  -- güncelleme ve satırı olmayan anahtarı ekleme kolları ayrı
+  -- ilkelerden geçiyor, ikisi de denenmeli.
+  insert into public.app_config (key, value, description)
+  values ('ads.enabled', 'false'::jsonb, 'Reklam şalteri.')
+  on conflict (key) do update set value = excluded.value;
+  assert (select value from public.app_config where key = 'ads.enabled') = 'false'::jsonb,
+    'yönetici yapılandırmayı güncelleyemedi';
+
+  insert into public.app_config (key, value)
+  values ('yeni.anahtar', '3'::jsonb)
+  on conflict (key) do nothing;
+  assert (select count(*) from public.app_config where key = 'yeni.anahtar') = 1,
+    'yönetici yapılandırmaya anahtar ekleyemedi';
 end;
 $$;
 
