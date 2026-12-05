@@ -752,6 +752,59 @@ reset request.jwt.claims;
 reset role;
 reset request.jwt.claims;
 
+-- ---------------------------------------------------------------- ülke dağılımı
+
+-- Ülke cihazın bölge ayarından geliyor ve sütun yıllardır boştu;
+-- bu yüzden "bilinmiyor" gerçek bir satır, kenara atılacak bir
+-- eksik değil. İki kullanıcıdan birine ülke veriliyor, diğeri boş
+-- kalıyor ve ikisinin de sayıldığı doğrulanıyor.
+update public.profiles
+set country_code = 'TR'
+where id = '11111111-1111-1111-1111-111111111111';
+
+do $$
+declare
+  row record;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  select * into row from public.admin_countries() where country_code = 'TR';
+  assert row.users = 1, 'ülkesi yazılı kullanıcı sayılmıyor';
+
+  select * into row from public.admin_countries() where country_code = 'ZZ';
+  assert row.users = 1, 'ülkesi boş kullanıcı dağılımdan düşüyor';
+
+  -- Payda toplam kullanıcı olmalı. Hazırlıkta iki kullanıcı var ve
+  -- `profiles`i buradan saymak işe yaramaz: yöneticinin bile
+  -- tabloda kendi satırından başkasını okuma ilkesi yok, dağılım
+  -- zaten bu yüzden `security definer` bir işlevden geliyor.
+  assert (select sum(users) from public.admin_countries()) = 2,
+    'dağılımın toplamı kullanıcı sayısını tutmuyor';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+do $$
+begin
+  -- Dağılım da kullanıcı verisi: yöneticiden başkasına kapalı.
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  begin
+    perform public.admin_countries();
+    raise exception 'normal kullanıcı ülke dağılımını okuyabildi';
+  exception
+    when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
 rollback;
 
 \echo 'Tüm şema ve RLS testleri geçti.'

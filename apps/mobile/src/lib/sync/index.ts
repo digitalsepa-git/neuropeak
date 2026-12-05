@@ -36,6 +36,13 @@ export type Mutation =
       kind: 'progress_upsert';
       payload: { xp: number; level: number; streak: StreakState };
       dedupeKey: 'self';
+    }
+  | {
+      // Cihazın bölgesi. Tek satır yeter: kullanıcının ülkesi
+      // değiştiğinde yenisi eskisinin yerine geçiyor.
+      kind: 'profile_region';
+      payload: { countryCode: string };
+      dedupeKey: 'self';
     };
 
 let queue: OutboxItem[] = [];
@@ -145,6 +152,18 @@ async function send(item: OutboxItem, userId: string): Promise<void> {
       );
       if (streakError !== null) {
         throw new Error(streakError.message);
+      }
+      return;
+    }
+    case 'profile_region': {
+      const { countryCode } = item.payload as { countryCode: string };
+
+      const { error } = await supabase
+        .from('profiles')
+        .update({ country_code: countryCode })
+        .eq('id', userId);
+      if (error !== null) {
+        throw new Error(error.message);
       }
       return;
     }
