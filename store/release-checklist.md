@@ -1,11 +1,10 @@
 # Yayın hazırlığı — TestFlight ve mağaza
 
 Kodla yapılabilecek her şey yapıldı. Kalanlar senin hesaplarını
-istiyor ve hiçbiri bu makineden yapılamaz.
+istiyor: App Store Connect kaydı, mağaza metinleri ve anketler.
 
-Sıra önemli: **Supabase projesi** olmadan panel, senkronizasyon,
-analitik ve bildirim kapalı kalır; **Apple üyeliği** olmadan
-TestFlight'a yükleme yapılamaz. İkisi de senin açman gereken hesap.
+Supabase artık bağlı; kalanların hepsi Apple tarafında.
+**Apple üyeliği** olmadan TestFlight'a yükleme yapılamaz.
 
 ---
 
@@ -13,18 +12,23 @@ TestFlight'a yükleme yapılamaz. İkisi de senin açman gereken hesap.
 
 İlk TestFlight derlemesi (1.0.0, build 3) bunlar **olmadan** çıktı;
 bilerek, inceleme için değişken sayısını azaltmak ve zinciri erken
-görmek için. Mağaza sürümü bunlarsız çıkmayacak.
+görmek için. **Üçü de kapandı** — ama ancak bundan sonraki derlemede
+etkili olacaklar, çünkü hiçbiri build 3'te yoktu.
 
-1. **Supabase bağlı olacak.** Şu an içerik uygulamaya gömülü
-   bankadan geliyor, ilerleme cihazda kalıyor, lig rakipleri cihazda
-   üretiliyor, analitik ve bildirim kapalı. → aşağıda madde 1.
-2. **Satın alma çalışacak.** Ürünler ve RevenueCat kurulumu bitti;
-   geriye yalnızca API anahtarının derlemeye girmesi kaldı. Anahtar
-   girmeden paywall görünüyor ama satın alma açılmıyor. → madde 4.
-3. **Reklamlar olacak.** AdMob kimlikleri derlemeye girmedi;
-   uygulama reklamsız derlendi. → madde 5.
+1. ~~**Supabase bağlı olacak.**~~ 5 Aralık 2026'da proje Pro'ya
+   geçti, on bir migration ve içerik uygulandı, yönetici hesabı
+   açıldı. → madde 1.
+2. ~~**Satın alma çalışacak.**~~ Ürünler, RevenueCat kurulumu ve
+   `EXPO_PUBLIC_REVENUECAT_IOS_KEY` tamam. Geriye App Store
+   Connect'in istediği paywall ekran görüntüsü kaldı. → madde 4.
+3. ~~**Reklamlar olacak.**~~ Altı AdMob kimliği de EAS'te. Reklamlar
+   yine de hemen akmaya başlamayacak: ödeme profili ve mağaza
+   bağlantısı bekliyor, ama bunlar incelemeyi engellemiyor.
+   → madde 5.
 
-Üçü de senin hesabını gerektiriyor, kodla kapatılamıyor.
+Dokuz ortam değişkeninin üçü de (production, preview, development)
+eksiksiz. `.env` git tarafından yok sayıldığı için bulut derlemesine
+ulaşmıyor; belirleyici olan EAS'teki değerler.
 
 ## Kodda hazır olanlar
 
@@ -81,37 +85,55 @@ görmek için. Mağaza sürümü bunlarsız çıkmayacak.
 
 ## Senin yapman gerekenler
 
-### 1. Supabase projesi — **proje açıldı, şema uygulanmadı**
+### 1. Supabase projesi — **tamam**
 
-Panel, senkronizasyon, analitik ve bildirim bu olmadan açılmıyor.
-Uygulama çalışmaya devam ediyor ama her şey cihazda kalıyor.
+Proje `NeuroPeak` kuruluşu altında, adı `nuropeak` (yazımda "e"
+eksik, ref `moocxozyxxiljugvnigf`), bölge eu-central-1, plan **Pro**.
 
-Proje `digitalsepa-git's Org` altında duruyor: adı `nuropeak`
-(yazımda "e" eksik, ref `moocxozyxxiljugvnigf`), bölge
-eu-central-1. İçi **boş** — hiç migration uygulanmadı.
+Ücretsiz plan aynı anda yalnızca iki aktif proje tutuyor ve bir
+haftalık hareketsizlikten sonra projeyi duraklatıyordu — inceleme
+sırasında veritabanının uyur halde olması tek başına risk. Diğer iki
+proje (`kakuro`, `octopuspick`) ücretsiz kuruluşta kaldı; yalnızca
+NeuroPeak Pro'ya geçti, böylece aylık ücret bir projeye ödeniyor.
 
-**Şu an duraklatılmış.** Ücretsiz planda aynı anda yalnızca **iki
-aktif proje** tutulabiliyor ve bir haftalık hareketsizlikten sonra
-proje kendiliğinden duraklıyor. 24 Kasım 2026'da iki aktif slotu
-`octopuspick` ve `kakuro` tutuyordu; `nuropeak` duraklayınca yeri
-kakuro almıştı. Devam ettirmek için birini duraklatmak ya da Pro'ya
-geçmek gerekiyor — Pro ayrıca duraklamayı tamamen kaldırıyor, ki
-inceleme sırasında veritabanının uyur halde olması tek başına risk.
+5 Aralık 2026'da uygulananlar:
 
-Kalan adımlar:
+- On bir migration — 33 tablo, 11 numaralandırma.
+- `npm run db:seed` — 29 oyun, 7 test, 182 soru, 1 ölçüm testi,
+  3 profil testi, 42 rozet, 9 görev.
+- Yönetici hesabı `digitalsepa@gmail.com`; `public.admins` satırı
+  yazıldı, `is_admin()` ve `admin_overview()` doğrulandı. Hesap
+  açılınca `on_auth_user_created` tetikleyicisi `profiles` satırını
+  kendiliğinden oluşturdu.
 
-1. Projeyi devam ettir (Pro'ya geçildiyse zaten uyumuyor).
-2. `supabase/migrations/` altındaki on dosyayı sırayla uygula.
-   Doğrudan bağlantı IPv6 üzerinden çalışıyor:
-   `postgresql://postgres:ŞİFRE@db.moocxozyxxiljugvnigf.supabase.co:5432/postgres`
-3. `npm run db:seed` ile içeriği yaz.
-4. Kendi kullanıcını `public.admins` tablosuna ekle; panel yönetici
-   olmayan hesaba veri göstermiyor. Satır `auth.users`'a bağlı, yani
-   önce projede bir auth hesabın olması gerekiyor.
+**Yolda çıkan yayın engeli.** Migration'lar eksiksiz uygulandıktan
+sonra uygulama tek satır içerik okuyamadı:
 
-Şema ve seed yerelde baştan sona doğrulandı (`npm run db:verify`):
-on migration, RLS testleri, ardından 29 oyun, 7 test, 182 soru,
-42 rozet, 9 görev.
+```
+{"code":"42501","message":"permission denied for table games"}
+```
+
+Barındırılan Supabase yeni projelerde `anon` ve `authenticated`
+rollerine okuma/yazma izni kendiliğinden vermiyor; yalnızca
+`references`, `trigger` ve `truncate` geliyor. İzinler depoda vardı
+ama yanlış yerde: testlerin kurduğu yerel ortam her izni peşinen
+veriyordu, bu yüzden RLS testleri geçiyor, gerçek proje
+çalışmıyordu. `20261205190000_role_grants.sql` izinleri migration'a
+taşıdı; yerel ortam artık barındırılan Supabase kadar cimri
+başlıyor, yani aynı açık bir daha CI'da görünür.
+
+Canlıda doğrulandı: `anon` içeriği okuyor, başkasının profilini
+göremiyor, yazmayı RLS reddediyor.
+
+**Bağlantı.** Doğrudan bağlantı (`db.<ref>.supabase.co:5432`) IPv6
+üzerinden; IPv4'ten bağlanmak için session pooler kullanılıyor:
+
+```
+postgresql://postgres.<ref>:ŞİFRE@aws-0-eu-central-1.pooler.supabase.com:5432/postgres
+```
+
+Veritabanı şifresi oluşturulduktan sonra bir daha gösterilmiyor;
+unutulursa Database Settings → Reset password.
 
 Bağlantı bilgileri yazıldı: `apps/mobile/.env`, `apps/admin/.env` ve
 **EAS ortam değişkenleri** (üç ortamda da). Proje yeni anahtar
@@ -182,27 +204,17 @@ RevenueCat projesi (`NeuroPeak`, `fa3de935`) de kurulu:
   `current`'a koyarsak normal paywall'da da görünür. Satın alma
   bütün offering'lere baktığı için ayrı offering sorun değil.
 
-Geriye iki şey kaldı:
+**API anahtarı tanımlı.** RevenueCat'in App Store public anahtarı
+(`appl_` ile başlar) `EXPO_PUBLIC_REVENUECAT_IOS_KEY` adıyla EAS'te,
+üç ortamda da duruyor — `.env`'de değil. `.env` git tarafından yok
+sayılıyor, dolayısıyla bulut derlemesine ulaşmıyor; yalnızca oraya
+yazmak TestFlight derlemesini etkilemez. AdMob'da tam olarak bu
+başımıza gelmişti.
 
-1. **API anahtarı.** RevenueCat → Project settings → API keys'teki
-   App Store **public** anahtarını (`appl_` ile başlar) EAS ortam
-   değişkeni olarak tanımla, `.env`'e değil:
-
-   ```bash
-   cd apps/mobile && npx eas-cli@latest env:create \
-     --scope project --name EXPO_PUBLIC_REVENUECAT_IOS_KEY \
-     --type string --visibility plaintext \
-     --environment production --environment preview --environment development
-   ```
-
-   `.env` git tarafından yok sayılıyor, dolayısıyla bulut
-   derlemesine ulaşmıyor. Yalnızca `.env`'e yazmak TestFlight
-   derlemesini etkilemez — AdMob'da tam olarak bu başımıza geldi.
-
-2. **İnceleme ekran görüntüsü.** Her abonelik için App Store Connect
-   bir paywall ekran görüntüsü istiyor. Anahtar derlemeye girdi ve
-   paywall simülatörde gerçek mağaza fiyatlarını gösteriyor, yani
-   görüntü artık alınabilir.
+Geriye bir şey kaldı: **inceleme ekran görüntüsü.** Her abonelik
+için App Store Connect bir paywall ekran görüntüsü istiyor. Paywall
+simülatörde gerçek mağaza fiyatlarını gösteriyor, yani görüntü
+alınabilir.
 
 Abonelikler ilk sürümle birlikte incelemeye giriyor; tek başlarına
 gönderilemiyorlar.
