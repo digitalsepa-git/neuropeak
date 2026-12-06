@@ -41,14 +41,16 @@ NeuroPeak, hafızanı, odaklanmanı, mantığını, matematiğini ve hızını
   aritmetikten 20 soru.
 • Sonuç ekranında puanın, yüzdelik dilimin ve sözel, sayısal, görsel,
   mantıksal alt boyutların.
-• İleri, Görsel, Mantıksal, Sayısal, Sözel ve Hızlı IQ testleri PRO
-  ile açılır.
+• İleri, Sayısal, Görsel, Sözel ve Hızlı IQ testleri ile Mantıksal
+  Akıl Yürütme PRO ile açılır.
+• Üç profil testi — Zihin Arketipin, Odaklanma Profili, Kişilik
+  Haritası — tercihlerine bakar; puan vermez, bir ölçek değildir.
 
 GELİŞTİR
 • Hafıza: Kart Eşleme, Işık Dizisi, Sayı Menzili, N-Geri, Nerede Kaldı?
-• Odaklanma: Renk Tuzağı, Farklı Olanı Bul, Simge Avı, Dur/Geç, Çoklu Takip
+• Odaklanma: Renk Tuzağı, Farklı Olanı Bul, Simge Avı, Dur / Geç, Çoklu Takip
 • Mantık: Matris Bulmaca, Sıvı Sıralama, Mantık Zinciri, Tek Çizgi,
-  Bağlantı, Labirent
+  Bağlantı, Doğru Yolu Seç
 • Matematik: Hızlı İşlem, Sayı Dizisi, Hedef Sayı, Terazi
 • Görsel: Şekil Döndürme, Katla-Aç, Gölge Eşleştir, Parça Birleştir
 • Hız: Reaksiyon, Hızlı Karar
@@ -85,7 +87,7 @@ için kullanılmamalıdır.
 
 Gizlilik: https://digitalsepa-git.github.io/neuropeak/privacy/
 Kullanım şartları: https://digitalsepa-git.github.io/neuropeak/terms/
-Destek: destek@neuropeak.app
+Destek: https://digitalsepa-git.github.io/neuropeak/support/
 ```
 
 ## Anahtar kelimeler (100 karakter, virgülle, boşluksuz)
@@ -105,7 +107,10 @@ ve haftalık lig. Türkçe ve İngilizce.
 
 ## Destek ve pazarlama adresleri
 
-- Destek: `destek@neuropeak.app` — kutu **henüz açılmadı**
+- Destek URL'si: `https://digitalsepa-git.github.io/neuropeak/support/` —
+  **canlı**. Apple bu alana e-posta adresi kabul etmiyor, sayfa istiyor;
+  sayfa da destek adresini veriyor.
+- Destek e-postası: `destek@neuropeak.app` — kutu **henüz açılmadı**
 - Pazarlama: `https://neuropeak.app` — **henüz yok**, zorunlu değil
 - Gizlilik: `https://digitalsepa-git.github.io/neuropeak/privacy/` — **canlı**; Apple bunu
   zorunlu tutuyor. Alan adı alınırsa Pages'e özel alan adı tanımlanıp
@@ -120,5 +125,10 @@ derecelendirmesini de 4+'a sabitlemek gerekir.
 
 ## Doğrulanması gereken
 
-Açıklamadaki sayılar koddan geliyor: 29 oyun `GAME_CATALOGUE`, 6 test
-`CONTENT_TESTS`. Katalog değişirse bu metin de değişmeli.
+Açıklamadaki sayılar koddan geliyor: 29 oyun `GAME_CATALOGUE`, 7 IQ
+testi `CONTENT_TESTS`, 3 profil testi `PROFILE_TESTS`. Oyun adları da
+katalogdaki `title.tr` ile birebir. Katalog değişirse bu metin de
+değişmeli.
+
+Oyunların kategori dağılımı: hafıza 5, odaklanma 5, mantık 6,
+matematik 4, görsel 4, sözel 3, hız 2.

@@ -1,6 +1,6 @@
 # NeuroPeak Privacy Policy
 
-**Last updated:** 24 October 2026
+**Last updated:** 6 December 2026
 
 NeuroPeak: IQ Arena (the "app") offers mini games and tests for mental
 exercise and entertainment. This document explains what the app
@@ -31,28 +31,40 @@ any server and disappears when you delete the app.
 When the app is connected to a Supabase database, the following is
 sent together with your random identifier:
 
-| Data               | What it contains                                                                                                                                                                                                               | Why                                                      |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- |
-| Push token         | If you turned notifications on: your device's push token, platform and language                                                                                                                                                | To send reminders                                        |
-| Onboarding answers | Age **range** (not a date of birth), focus areas, daily goal, the area you struggle with, exercise habit, notification permission                                                                                              | To build your daily plan and starting difficulty         |
-| Test results       | Test id, raw score, IQ score, percentile, correct/answered counts, sub-dimension scores, duration, date                                                                                                                        | To show your history and compare with your age group     |
-| Progress           | XP, level, current streak, longest streak, last active day, streak freezes left                                                                                                                                                | So your progress survives a change of device             |
-| Usage events       | Event name (app open, test start/finish, game finish, paywall view, ad watched), the fields that come with it (game id, category, difficulty, level, test id, IQ score, correct count), platform (iOS/Android) and a timestamp | To see which games get played and where people get stuck |
+| Data               | What it contains                                                                                                                                                                                                                                                                                                                       | Why                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Push token         | If you turned notifications on: your device's push token, platform and language                                                                                                                                                                                                                                                        | To send reminders                                        |
+| Onboarding answers | Age **range** (not a date of birth), focus areas, daily goal, the area you struggle with, exercise habit, notification permission                                                                                                                                                                                                      | To build your daily plan and starting difficulty         |
+| Test results       | Test id, raw score, IQ score, percentile, correct/answered counts, sub-dimension scores, duration, date                                                                                                                                                                                                                                | To show your history and compare with your age group     |
+| Country            | The two-letter country code read from your device's region setting (TR, DE and so on) — no location service is used and no location permission is asked for                                                                                                                                                                            | To show the country leaderboard                          |
+| Subscription       | Which product you bought, the state of the subscription, its expiry date, and whether it is a trial                                                                                                                                                                                                                                    | So PRO access is recognised on the server too            |
+| Progress           | XP, level, current streak, longest streak, last active day, streak freezes left                                                                                                                                                                                                                                                        | So your progress survives a change of device             |
+| Usage events       | Event name (app open, onboarding, test start/finish, game start/finish, paywall view/dismiss, purchase start/complete, ad watched, badge earned, league promotion, notification tapped), the fields that come with it (game id, category, difficulty, level, test id, IQ score, correct count), platform (iOS/Android) and a timestamp | To see which games get played and where people get stuck |
 
-None of these records contain a name, email, phone number, location,
-contacts, photos, or a device identifier.
+None of these records contain a name, email, phone number, contacts,
+photos, or a device identifier. The only place information stored is
+the country code above; location at street, city or coordinate level
+is never collected.
 
 ### 3. Third-party services
 
 - **Google AdMob** — when ads are on. Google collects its own data to
-  serve and measure ads (device type, approximate location,
-  advertising identifier and similar). On iOS you are asked for
-  tracking permission; if you decline, ads are not personalised and no
-  feature of the app is withheld. Google's policy:
+  serve and measure ads (device type, approximate location derived
+  from your IP address, device identifier and similar). **Ads are
+  always requested without personalisation**, so no advertising
+  profile that follows you between apps is built. That is why iOS
+  never asks you for tracking permission (App Tracking
+  Transparency). In the European Economic Area, the United Kingdom
+  and regulated US states, the only thing that decides whether ads
+  are requested is your answer in Google's consent form; without
+  consent, no ad is requested. Google's policy:
   <https://policies.google.com/privacy>
 - **RevenueCat** — when subscriptions are on. Processes the
   subscription information that comes from the store to verify your
-  purchase. <https://www.revenuecat.com/privacy>
+  purchase, and tells our server when that state changes; we then
+  store the state of the subscription, no more than the table above
+  describes. Your card details and the amount you paid never reach
+  us. <https://www.revenuecat.com/privacy>
 - **Apple App Store / Google Play** — you buy through the store; we
   never see your card details.
 - **Supabase** — the database provider that stores the data above.
@@ -71,9 +83,10 @@ deactivated, so the same device is recognised if you turn them back
 on. If you want the record gone entirely, deleting your account
 removes the push token with it.
 
-**This release does not send notifications yet:** the token is stored
-but the sending infrastructure is not in place. When sending begins,
-this document will be updated and the date at the top will change.
+When we do send a reminder, we record whether it reached you and
+whether you tapped it. What is recorded is that notification's id and
+the time; not its content and not what you did next. We keep it only
+to avoid sending notifications nobody wants.
 
 ## What we do not do
 
