@@ -86,6 +86,9 @@ ulaşmıyor; belirleyici olan EAS'teki değerler.
 - Uzaktan kontrol sayfası canlı değerleri okuyor ve yazıyor.
 - Kullanıcılar ekranında ülke dağılımı: kullanıcı, PRO ve yedi
   günde aktif sayısı ülke başına.
+- Abonelikler ekranı: PRO üye sayısı, mağaza aboneliği, deneme,
+  ödeme sorunu; abone listesi, elle PRO verme ve son webhook
+  olayları.
 
 **Ülke nereden geliyor.** `profiles.country_code` şemada baştan beri
 vardı, küresel sıralama onu gösteriyordu ve hiçbir kod ona
@@ -265,6 +268,63 @@ alınabilir.
 
 Abonelikler ilk sürümle birlikte incelemeye giriyor; tek başlarına
 gönderilemiyorlar.
+
+#### Üyelik altyapısı — **kod tarafı tamam, dağıtım bekliyor**
+
+Mağaza ve RevenueCat kurulu olmasına rağmen **sunucu kimin abone
+olduğunu bilmiyordu.** `profiles.is_pro` ilk göçten beri şemadaydı
+ve ona hiçbir kod yazmıyordu; yetki yalnızca telefondaki RevenueCat
+SDK'sında duruyordu. Görünen sonucu: paneldeki "PRO üye" sayısı hep
+sıfır, CRM'in `is_pro` segmentleri hiç eşleşmiyor, ülke
+dağılımındaki PRO kolonu boş. Görünmeyen sonucu daha ağır: bir
+kullanıcıya **elle PRO vermenin yolu yoktu.**
+
+Dört parça eklendi:
+
+1. **Hesap bağlama.** Uygulama açılışta
+   `Purchases.logIn(<kullanıcı kimliği>)` çağırıyor. Bu olmadan
+   webhook olayı RevenueCat'in ürettiği anonim kimlikle geliyor ve
+   hiçbir hesaba düşmüyor.
+2. **Yetki tablosu.** `subscriptions` mağaza durumunu,
+   `subscription_events` gelen her olayı, `pro_grants` elle verilen
+   erişimi tutuyor. `profiles.is_pro` ve `pro_expires_at` bu üçünden
+   türetiliyor (`refresh_pro`). Üç tabloda da RLS açık ve ilke yok:
+   istemciye kapalılar, panel `security definer` işlevlerden bakıyor.
+3. **Webhook.** `supabase/functions/revenuecat-webhook` — olayı
+   yazıyor, durumu güncelliyor, yetkiyi yeniliyor. Olaylar
+   `event.id` ile tekilleştiriliyor; sırasız gelen eski bir olay
+   yeni durumu ezmiyor.
+4. **Elle PRO.** Panelde **Abonelikler** ekranı: hesap kimliği,
+   gerekçe ve isteğe bağlı bitiş tarihi. Gerekçe zorunlu ve kimin
+   verdiği kayıtta. Mağaza aboneliğine dokunmuyor; ikisi ayrı
+   duruyor ve biri bitince diğeri devam ediyor.
+
+**Kullanıcıyı nasıl bulacaksın.** Hesaplar anonim: ad yok, e-posta
+yok. Uygulamadaki Ayarlar → Destek bağlantısı artık hesap kimliğini
+mektubun gövdesine yazıyor. Yani kişi destek adresine yazıyor, sen
+kimliği panele yapıştırıyorsun.
+
+**Senin yapman gereken iki adım** (ikisi de
+`supabase/functions/revenuecat-webhook/README.md`'de ayrıntılı):
+
+- Edge Function'ı dağıt (`--no-verify-jwt` ile) ve paylaşılan sırrı
+  `supabase secrets set` ile yaz.
+- RevenueCat → Project settings → Integrations → Webhooks: adresi ve
+  aynı sırrı gir, **Sandbox'ı da aç.** TestFlight satın almaları
+  sandbox'tan geliyor; zincirin çalıştığını yayından önce ancak
+  böyle görürsün.
+
+Dağıtılana kadar satın alma yine çalışıyor ve kullanıcı telefonunda
+PRO oluyor — yetki SDK'dan okunuyor. Eksik olan sunucunun bunu
+bilmesi.
+
+**PRO içerik hâlâ istemcide kapatılıyor.** `tests.is_pro` işaretli
+içerik RLS'te değil, uygulamada gizleniyor; anon anahtarla API'ye
+giden biri o satırları okuyabilir. İncelemeyi engellemiyor ve
+kullanıcı arayüzünden erişilmiyor, ama kapatılması gereken bir
+gelir açığı. Sunucuda kapatmanın bedeli şu: webhook gecikirse
+parasını ödemiş abone birkaç saniyeliğine içeriğini kaybeder.
+Bilinçli olarak ertelendi.
 
 ### 5. AdMob — **kuruldu**
 

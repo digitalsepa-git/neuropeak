@@ -16,6 +16,24 @@ export const TERMS_URL = 'https://digitalsepa-git.github.io/neuropeak/terms/';
 /** Destek kutusu; mağaza kaydındaki adresle aynı olmalı. */
 export const SUPPORT_EMAIL = 'destek@neuropeak.app';
 
-export function supportMailto(subject: string): string {
-  return `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+/**
+ * Destek e-postası; kullanıcı kimliği gövdede.
+ *
+ * Kimlik olmadan destek bir hesabı bulamıyor: hesaplar anonim, ad
+ * yok, e-posta yok. Elle PRO vermek, bir satın almayı doğrulamak ya
+ * da ilerlemeyi kurtarmak için bakılacak tek alan bu kimlik.
+ * Kullanıcıya bir pano düğmesi koymak yerine yazıyı mektuba
+ * koyuyoruz: kopyalanacak bir şey kalmıyor.
+ */
+export function supportMailto(subject: string, userId?: string | null): string {
+  // Elle kuruluyor, `URLSearchParams` ile değil: o boşluğu `+` diye
+  // yazıyor ve mailto'da bazı istemciler `+`yı harf olarak gösteriyor,
+  // yani konu satırı "Yardım+lazım" olarak açılıyor.
+  const parts = [`subject=${encodeURIComponent(subject)}`];
+
+  if (typeof userId === 'string' && userId.length > 0) {
+    parts.push(`body=${encodeURIComponent(`\n\n---\nHesap kimliği: ${userId}`)}`);
+  }
+
+  return `mailto:${SUPPORT_EMAIL}?${parts.join('&')}`;
 }

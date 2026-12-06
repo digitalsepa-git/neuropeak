@@ -17,6 +17,12 @@ const DEV_PRO_KEY = 'neuropeak.dev.proOverride';
 const localProvider: BillingProvider = {
   isConfigured: false,
 
+  identify: () => Promise.resolve(),
+
+  // Dinlenecek bir mağaza yok; geliştirici anahtarı değiştiğinde
+  // ekranı yenileyen zaten ayarlar ekranının kendisi.
+  subscribe: () => () => undefined,
+
   getPlans: () => Promise.resolve(FALLBACK_PLANS),
 
   getExitOffer: () => Promise.resolve(EXIT_OFFER_PLAN),

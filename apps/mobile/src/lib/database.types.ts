@@ -532,6 +532,39 @@ export type Database = {
         };
         Relationships: [];
       };
+      pro_grants: {
+        Row: {
+          id: number;
+          user_id: string;
+          granted_by: string;
+          reason: string;
+          expires_at: string | null;
+          revoked_at: string | null;
+          revoked_by: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          user_id: string;
+          granted_by: string;
+          reason: string;
+          expires_at?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          user_id?: string;
+          granted_by?: string;
+          reason?: string;
+          expires_at?: string | null;
+          revoked_at?: string | null;
+          revoked_by?: string | null;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       profile_outcomes: {
         Row: {
           test_id: string;
@@ -981,6 +1014,90 @@ export type Database = {
           longest_days?: number;
           last_active_date?: string | null;
           freezes_left?: number;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      subscription_events: {
+        Row: {
+          id: number;
+          event_id: string;
+          user_id: string | null;
+          app_user_id: string;
+          type: string;
+          product_id: string | null;
+          store: string | null;
+          environment: string | null;
+          expires_at: string | null;
+          event_at: string;
+          payload: Json;
+          created_at: string;
+        };
+        Insert: {
+          id?: number;
+          event_id: string;
+          user_id?: string | null;
+          app_user_id: string;
+          type: string;
+          product_id?: string | null;
+          store?: string | null;
+          environment?: string | null;
+          expires_at?: string | null;
+          event_at: string;
+          payload: Json;
+          created_at?: string;
+        };
+        Update: {
+          id?: number;
+          event_id?: string;
+          user_id?: string | null;
+          app_user_id?: string;
+          type?: string;
+          product_id?: string | null;
+          store?: string | null;
+          environment?: string | null;
+          expires_at?: string | null;
+          event_at?: string;
+          payload?: Json;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      subscriptions: {
+        Row: {
+          user_id: string;
+          app_user_id: string;
+          product_id: string | null;
+          store: string | null;
+          environment: string;
+          status: string;
+          is_trial: boolean;
+          expires_at: string | null;
+          last_event_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          user_id: string;
+          app_user_id: string;
+          product_id?: string | null;
+          store?: string | null;
+          environment?: string;
+          status: string;
+          is_trial?: boolean;
+          expires_at?: string | null;
+          last_event_at: string;
+          updated_at?: string;
+        };
+        Update: {
+          user_id?: string;
+          app_user_id?: string;
+          product_id?: string | null;
+          store?: string | null;
+          environment?: string;
+          status?: string;
+          is_trial?: boolean;
+          expires_at?: string | null;
+          last_event_at?: string;
           updated_at?: string;
         };
         Relationships: [];

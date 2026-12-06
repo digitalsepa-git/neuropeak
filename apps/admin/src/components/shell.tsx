@@ -22,6 +22,7 @@ const NAV: readonly NavItem[] = [
   { href: '/content/badges', label: 'Rozetler', ready: true },
   { href: '/content/tasks', label: 'Günlük görevler', ready: true },
   { href: '/users', label: 'Kullanıcılar', ready: true },
+  { href: '/subscriptions', label: 'Abonelikler', ready: true },
   { href: '/users/push', label: 'Push', ready: true },
   { href: '/analytics', label: 'Analitik', ready: true },
   { href: '/remote', label: 'Uzaktan kontrol', ready: true },

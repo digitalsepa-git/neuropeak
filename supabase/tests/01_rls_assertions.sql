@@ -805,6 +805,384 @@ $$;
 reset role;
 reset request.jwt.claims;
 
+-- ---------------------------------------------------------------- abonelikler
+
+-- PRO yetkisi iki kaynaktan geliyor — mağaza aboneliği ve elle
+-- verilmiş erişim — ve `profiles.is_pro` ikisinden türetiliyor.
+-- Buradaki iddialar o türetmenin her iki yönde de doğru çalıştığını
+-- ve üç tablonun istemciye kapalı kaldığını gösteriyor.
+
+-- Üç tablo da RLS açık ve ilkesiz: izinler `role_grants`'tan
+-- geliyor, sınır RLS. Yönetici bile doğrudan okuyamıyor; panel
+-- `security definer` işlevlerden bakıyor.
+do $$
+declare
+  seen integer;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  select count(*) into seen from public.subscriptions;
+  assert seen = 0, 'yönetici subscriptions tablosunu doğrudan okuyabildi';
+
+  select count(*) into seen from public.subscription_events;
+  assert seen = 0, 'yönetici subscription_events tablosunu doğrudan okuyabildi';
+
+  select count(*) into seen from public.pro_grants;
+  assert seen = 0, 'yönetici pro_grants tablosunu doğrudan okuyabildi';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Webhook yolunu başkası çağıramıyor: olayı yazan işlev yalnızca
+-- `service_role` kabul ediyor. Bu kapı açık kalsa, anon anahtarı
+-- olan herkes kendine abonelik yazabilirdi.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  begin
+    perform public.apply_subscription_event(
+      'evt-yetkisiz', '11111111-1111-1111-1111-111111111111', 'INITIAL_PURCHASE', 'active',
+      'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+      now() + interval '7 days', now(), false, '{}'::jsonb
+    );
+    raise exception 'normal kullanıcı abonelik olayı yazabildi';
+  exception
+    when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Satın alma: olay yazılıyor, mağaza durumu kuruluyor ve
+-- `profiles.is_pro` açılıyor.
+do $$
+declare
+  result record;
+  person record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  select * into result from public.apply_subscription_event(
+    'evt-1', '11111111-1111-1111-1111-111111111111', 'INITIAL_PURCHASE', 'active',
+    'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+    now() + interval '7 days', now(), true, '{"event":{"id":"evt-1"}}'::jsonb
+  );
+
+  assert result.applied, 'ilk olay uygulanmadı';
+  assert result.matched_user = '11111111-1111-1111-1111-111111111111',
+    'olay hesaba bağlanmadı';
+
+  select is_pro, pro_expires_at into person
+  from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+
+  assert person.is_pro, 'satın alma sonrası is_pro açılmadı';
+  assert person.pro_expires_at > now(), 'bitiş tarihi yazılmadı';
+
+  -- Aynı olay yeniden gelirse ikincisi yazılmıyor. RevenueCat teslim
+  -- edilemeyen olayı yeniden gönderiyor; iki kez işlemek durumu
+  -- bozmasa da olay listesini yalanlar.
+  select * into result from public.apply_subscription_event(
+    'evt-1', '11111111-1111-1111-1111-111111111111', 'INITIAL_PURCHASE', 'active',
+    'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+    now() + interval '7 days', now(), true, '{"event":{"id":"evt-1"}}'::jsonb
+  );
+
+  assert not result.applied, 'aynı olay ikinci kez uygulandı';
+  assert (select count(*) from public.subscription_events where event_id = 'evt-1') = 1,
+    'aynı olay iki satır yazdı';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- İptal "erişim bitti" demek değil: kullanıcı otomatik yenilemeyi
+-- kapattı, dönem sonuna kadar abone kalıyor.
+do $$
+declare
+  person record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  perform public.apply_subscription_event(
+    'evt-2', '11111111-1111-1111-1111-111111111111', 'CANCELLATION', 'cancelled',
+    'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+    now() + interval '7 days', now(), false, '{}'::jsonb
+  );
+
+  select is_pro into person
+  from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+
+  assert person.is_pro, 'yenilemeyi kapatan abone hemen PRO olmaktan çıktı';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- Sırasız gelen eski bir olay yeni durumu ezmiyor.
+do $$
+declare
+  person record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  perform public.apply_subscription_event(
+    'evt-eski', '11111111-1111-1111-1111-111111111111', 'EXPIRATION', 'expired',
+    'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+    now() - interval '30 days', now() - interval '30 days', false, '{}'::jsonb
+  );
+
+  select is_pro into person
+  from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+
+  assert person.is_pro, 'eski bir olay güncel aboneliği kapattı';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- Süre bitince PRO kapanıyor.
+do $$
+declare
+  person record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  perform public.apply_subscription_event(
+    'evt-3', '11111111-1111-1111-1111-111111111111', 'EXPIRATION', 'expired',
+    'neuropeak_pro_weekly', 'APP_STORE', 'PRODUCTION',
+    now() - interval '1 minute', now(), false, '{}'::jsonb
+  );
+
+  select is_pro, pro_expires_at into person
+  from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+
+  assert not person.is_pro, 'süresi bitmiş abonelik PRO bırakmaya devam etti';
+  assert person.pro_expires_at is null, 'yetki kapanınca bitiş tarihi silinmedi';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- `pro` dışındaki yetkiler ve test olayları kaydediliyor ama
+-- yetkiye dokunmuyor; durum null olarak geliyor.
+do $$
+declare
+  result record;
+  person record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  select * into result from public.apply_subscription_event(
+    'evt-test', '11111111-1111-1111-1111-111111111111', 'TEST', null,
+    null, null, 'SANDBOX', null, now(), false, '{}'::jsonb
+  );
+
+  assert result.applied, 'test olayı kaydedilmedi';
+
+  select is_pro into person
+  from public.profiles where id = '11111111-1111-1111-1111-111111111111';
+
+  assert not person.is_pro, 'test olayı yetkiyi açtı';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- Anonim RevenueCat kimliği bir hesaba bağlanamıyor, ama olay
+-- kaybolmuyor: kaydedilmemiş bir olay, hiç gelmemiş olaydan ayırt
+-- edilemez.
+do $$
+declare
+  result record;
+begin
+  set local request.jwt.claims = '{"role":"service_role"}';
+
+  select * into result from public.apply_subscription_event(
+    'evt-anon', '$RCAnonymousID:abc123', 'INITIAL_PURCHASE', 'active',
+    'neuropeak_pro_annual', 'APP_STORE', 'PRODUCTION',
+    now() + interval '365 days', now(), false, '{}'::jsonb
+  );
+
+  assert result.applied, 'anonim kimlikli olay kaydedilmedi';
+  assert result.matched_user is null, 'anonim kimlik bir hesaba bağlandı';
+  assert (select user_id is null from public.subscription_events where event_id = 'evt-anon'),
+    'anonim olay bir hesabın üzerine yazıldı';
+end;
+$$;
+
+reset request.jwt.claims;
+
+-- Elle PRO verme: yöneticiye açık, başkasına kapalı.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  begin
+    perform public.admin_grant_pro(
+      '11111111-1111-1111-1111-111111111111', 'kendime vereyim'
+    );
+    raise exception 'normal kullanıcı kendine PRO verebildi';
+  exception
+    when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Yönetici süresiz erişim veriyor: mağaza aboneliği bitmiş olsa da
+-- PRO açılıyor ve bitiş tarihi kalkıyor ("süresiz" en uzak tarihten
+-- de uzun).
+--
+-- Sonucu `profiles`ten değil `admin_subscriptions()`ten okuyoruz:
+-- yöneticinin bile `profiles` tablosunda kendi satırından başkasını
+-- okuma ilkesi yok. Panelin gördüğü yerden okumak zaten daha
+-- doğru — ekranın gösterdiği sayı sınanıyor.
+do $$
+declare
+  listed record;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  perform public.admin_grant_pro(
+    '11111111-1111-1111-1111-111111111111', 'Basın incelemesi'
+  );
+
+  select * into listed from public.admin_subscriptions()
+  where user_id = '11111111-1111-1111-1111-111111111111';
+
+  assert listed.is_pro, 'elle verilen erişim PRO açmadı';
+  assert listed.pro_expires_at is null, 'süresiz erişim bir bitiş tarihi bıraktı';
+  -- Bu hesapta hem bitmiş bir mağaza aboneliği hem elle verilmiş
+  -- erişim var; liste ikisini birleştirmeli.
+  assert listed.source = 'ikisi', 'iki kaynaklı hesap tek kaynak gibi görünüyor';
+  assert listed.grant_reason = 'Basın incelemesi', 'gerekçe listede görünmüyor';
+  assert listed.status = 'expired', 'mağaza durumu listede kayboldu';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Geri alma yalnızca elle verileni kapatıyor. Mağaza tarafı zaten
+-- süresi bitmiş durumda, dolayısıyla PRO kapanıyor.
+do $$
+declare
+  affected integer;
+  listed record;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  select public.admin_revoke_pro('11111111-1111-1111-1111-111111111111') into affected;
+  assert affected = 1, 'geri alınan kayıt sayısı beklenenden farklı';
+
+  select * into listed from public.admin_subscriptions()
+  where user_id = '11111111-1111-1111-1111-111111111111';
+
+  assert not listed.is_pro, 'erişim geri alındıktan sonra PRO açık kaldı';
+  assert listed.source = 'mağaza', 'geri alınan kayıt hâlâ kaynak sayılıyor';
+  assert listed.grant_reason is null, 'geri alınan gerekçe listede duruyor';
+
+  -- İkinci geri alma kapatacak bir şey bulamıyor; hata değil, sıfır.
+  select public.admin_revoke_pro('11111111-1111-1111-1111-111111111111') into affected;
+  assert affected = 0, 'kapatılacak kayıt yokken geri alma satır saydı';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Elle verilen erişimin de süresi olabiliyor ve `profiles`e o tarih
+-- yazılıyor.
+do $$
+declare
+  listed record;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  perform public.admin_grant_pro(
+    '22222222-2222-2222-2222-222222222222', 'Destek — iade sonrası', now() + interval '30 days'
+  );
+
+  select * into listed from public.admin_subscriptions()
+  where user_id = '22222222-2222-2222-2222-222222222222';
+
+  assert listed.is_pro, 'süreli erişim PRO açmadı';
+  assert listed.pro_expires_at > now(), 'süreli erişimin bitiş tarihi yazılmadı';
+  assert listed.source = 'elle', 'mağaza aboneliği olmayan hesap mağaza kaynaklı görünüyor';
+
+  -- Geçmişte biten bir erişim kabul edilmiyor: yazıldığı anda
+  -- hiçbir şey yapmayan bir kayıt, yöneticiye "verdim" demek olurdu.
+  begin
+    perform public.admin_grant_pro(
+      '22222222-2222-2222-2222-222222222222', 'geçmişe', now() - interval '1 day'
+    );
+    raise exception 'geçmişte biten erişim yazılabildi';
+  exception
+    when raise_exception then
+      if sqlerrm = 'geçmişte biten erişim yazılabildi' then raise; end if;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Liste de kullanıcı verisi: yöneticiden başkasına kapalı.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  begin
+    perform public.admin_subscriptions();
+    raise exception 'normal kullanıcı abonelik listesini okuyabildi';
+  exception
+    when insufficient_privilege then null;
+  end;
+
+  begin
+    perform public.admin_subscription_summary();
+    raise exception 'normal kullanıcı abonelik özetini okuyabildi';
+  exception
+    when insufficient_privilege then null;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+-- Gerekçesiz erişim yazılamıyor: sınır veritabanında, panelde değil.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  begin
+    perform public.admin_grant_pro('11111111-1111-1111-1111-111111111111', '  ');
+    raise exception 'gerekçesiz PRO verilebildi';
+  exception
+    when check_violation then null;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
 rollback;
 
 \echo 'Tüm şema ve RLS testleri geçti.'

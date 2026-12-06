@@ -6,7 +6,28 @@ import { isSupabaseConfigured, supabase } from './supabase';
  * sonradan Apple veya Google ile bağlanırsa aynı kullanıcı kimliği kalıcı
  * hesaba dönüşür ve veriler korunur (PR#7 ve sonrası).
  */
-export async function ensureSession(): Promise<string | null> {
+/**
+ * Açılan oturum, aynı anda birden çok çağıran için paylaşılıyor.
+ *
+ * İki yerden çağrılıyor: eşitleme açılışı ve abonelik sağlayıcısı.
+ * Paylaşmasaydık ikisi de "oturum yok" görüp ikisi de anonim giriş
+ * yapardı — ikinci kullanıcı birincinin verisini devralamaz, yani
+ * ilerleme başka bir kimliğe yazılırdı.
+ */
+let opening: Promise<string | null> | null = null;
+
+export function ensureSession(): Promise<string | null> {
+  opening ??= openSession().then((userId) => {
+    // Başarısızlık önbelleğe alınmıyor: ağ yokken açılan uygulama,
+    // ağ geldiğinde yeniden denesin.
+    if (userId === null) opening = null;
+    return userId;
+  });
+
+  return opening;
+}
+
+async function openSession(): Promise<string | null> {
   if (!isSupabaseConfigured || supabase === null) {
     return null;
   }
