@@ -53,13 +53,10 @@ for (const file of sourceFiles(SOURCE)) {
  * Liste bilerek kısa ve gerekçeli: boş bırakmak testi anlamsız
  * kılardı, gerekçesiz uzatmak onu bir muafiyet listesine
  * çevirirdi.
+ *
+ * Şu an boş — kataloğun on beş olayının on beşi de gönderiliyor.
  */
-const NOT_YET: Partial<Record<AnalyticsEvent, string>> = {
-  // Bildirime dokunulduğunu yakalayan bir dinleyici yok; eklenmesi
-  // `push_deliveries.opened_at`i de dolduracak bir iş ve ayrı
-  // duruyor (supabase/functions/send-push/README.md).
-  push_opened: 'bildirim yanıtı dinleyicisi yok',
-};
+const NOT_YET: Partial<Record<AnalyticsEvent, string>> = {};
 
 describe('analitik kataloğu', () => {
   it('her olayın gönderen bir çağrısı var', () => {
