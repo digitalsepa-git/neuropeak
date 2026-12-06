@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 
+import { ensureSession } from '../session';
 import { billing } from './index';
 import type { PlanId, PurchaseOutcome } from './types';
 
@@ -42,11 +43,25 @@ export function ProProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // Yetki durumu dış bir sistemden (mağaza SDK'sı) okunur; bu, efektin
-    // tam da yapması gereken iş. Kural eşzamanlı setState sandığı için
-    // burada susturuluyor — refresh asenkron, state await sonrası yazılıyor.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void refresh();
+    // Yetki durumu dış bir sistemden (mağaza SDK'sı) okunur; bu,
+    // efektin tam da yapması gereken iş.
+    void (async () => {
+      // Önce kimlik, sonra okuma. Mağaza hesabını kullanıcı kimliğimize
+      // bağlamak yetkinin sunucuya ulaşmasının tek yolu: webhook olayı
+      // `app_user_id` ile geliyor ve bağlanmamış bir hesapta o kimlik
+      // RevenueCat'in ürettiği anonim dize oluyor.
+      const userId = await ensureSession();
+      if (userId !== null) {
+        await billing.identify(userId);
+      }
+      await refresh();
+    })();
+
+    // Yenileme, iptal, iade ve deneme bitişi uygulamanın dışında
+    // oluyor; SDK durum değişince haber veriyor.
+    return billing.subscribe(() => {
+      void refresh();
+    });
   }, [refresh]);
 
   const purchase = useCallback(

@@ -77,8 +77,48 @@ async function storeProducts(): Promise<Map<string, StorePrice>> {
   );
 }
 
+/** `logIn` iki kez çağrılmasın; ağ isteği ve kimlik birleştirme işi. */
+let identifiedAs: string | null = null;
+
 export const revenueCatProvider: BillingProvider = {
   isConfigured: true,
+
+  async identify(userId: string): Promise<void> {
+    if (identifiedAs === userId) return;
+
+    try {
+      const { default: Purchases } = await loadPurchases();
+      await Purchases.logIn(userId);
+      identifiedAs = userId;
+    } catch {
+      // Kimlik bağlanamadıysa satın alma yine çalışıyor; eksik olan
+      // sunucunun olayı hesaba bağlaması. Bir sonraki açılışta
+      // yeniden denenecek.
+    }
+  },
+
+  subscribe(listener: () => void): () => void {
+    let cancelled = false;
+    let stop: (() => void) | null = null;
+
+    void loadPurchases()
+      .then(({ default: Purchases }) => {
+        if (cancelled) return;
+        const handler = () => {
+          listener();
+        };
+        Purchases.addCustomerInfoUpdateListener(handler);
+        stop = () => Purchases.removeCustomerInfoUpdateListener(handler);
+      })
+      .catch(() => {
+        // Modül yüklenemediyse dinlenecek bir şey de yok.
+      });
+
+    return () => {
+      cancelled = true;
+      stop?.();
+    };
+  },
 
   async getPlans(): Promise<Plan[]> {
     try {

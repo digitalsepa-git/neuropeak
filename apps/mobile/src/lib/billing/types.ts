@@ -54,6 +54,22 @@ export type Entitlement = {
 export type BillingProvider = {
   /** Gerçek mağaza bağlantısı var mı. */
   readonly isConfigured: boolean;
+  /**
+   * Mağaza hesabını bizim kullanıcı kimliğimize bağlar.
+   *
+   * Bağlanmazsa yetki RevenueCat'in ürettiği anonim kimlikte durur ve
+   * sunucuya gelen abonelik olayı hiçbir hesaba düşmez: kullanıcı
+   * telefonunda PRO olur, panelde ve segmentlerde olmaz.
+   */
+  identify(userId: string): Promise<void>;
+  /**
+   * Yetki değişince haber verir; geri dönen işlev dinlemeyi bırakır.
+   *
+   * Yenileme, iptal ve iade uygulamanın dışında oluyor. Yalnızca
+   * açılışta okumak, aboneliği biten kullanıcıya uygulamayı
+   * kapatana kadar PRO göstermek olurdu.
+   */
+  subscribe(listener: () => void): () => void;
   getPlans(): Promise<Plan[]>;
   /**
    * Paywall kapatılırken gösterilen tek seferlik teklif.

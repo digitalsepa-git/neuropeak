@@ -12,6 +12,7 @@ import { PRIVACY_URL, SUPPORT_EMAIL, TERMS_URL, supportMailto } from '@/lib/link
 import { setDevProOverride } from '@/lib/billing';
 import { usePro } from '@/lib/billing/context';
 import { resetOnboarding } from '@/lib/onboarding';
+import { getUserId } from '@/lib/session';
 import { useOnboardingGate } from '@/lib/onboarding-context';
 import {
   disableNotifications,
@@ -52,10 +53,14 @@ export default function SettingsScreen() {
   const [restoring, setRestoring] = useState(false);
   const [notificationsOn, setNotificationsOn] = useState(false);
   const [notificationsBusy, setNotificationsBusy] = useState(false);
+  // Destek mektubuna yazılıyor; hesaplar anonim olduğu için destek
+  // bir kullanıcıyı başka hiçbir alandan bulamıyor.
+  const [accountId, setAccountId] = useState<string | null>(null);
 
   // Tercih cihazda saklı; açılışta okunuyor.
   useEffect(() => {
     void readPreference().then(setNotificationsOn);
+    void getUserId().then(setAccountId);
   }, []);
 
   /**
@@ -175,7 +180,7 @@ export default function SettingsScreen() {
       label: t('settings.support'),
       value: SUPPORT_EMAIL,
       icon: 'mail',
-      onPress: () => void Linking.openURL(supportMailto(t('settings.supportSubject'))),
+      onPress: () => void Linking.openURL(supportMailto(t('settings.supportSubject'), accountId)),
     },
   ];
 
