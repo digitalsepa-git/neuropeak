@@ -9,6 +9,10 @@ export default defineConfig({
       // Edge Function'ın saf bölümü. `index.ts` Deno'ya bağlı ve
       // buradan çalışmaz; karar veren kod bilerek ondan ayrıldı.
       'supabase/functions/**/*.test.ts',
+      // Depo düzeyindeki değişmezler: analitik kataloğuyla mobil
+      // kaynağın tutarlılığı. Mobil çalışma alanında duramıyor
+      // çünkü Node tiplerine ihtiyacı var.
+      'scripts/**/*.test.ts',
     ],
     environment: 'node',
     coverage: {

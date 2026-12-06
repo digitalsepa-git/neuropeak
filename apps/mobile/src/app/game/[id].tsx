@@ -258,6 +258,12 @@ export default function GameScreen() {
           <Button
             label={t('game.start')}
             onPress={() => {
+              track('game_start', {
+                game: game.id,
+                category: game.category,
+                difficulty,
+                fromStart,
+              });
               setStatus({ score: 0, level: 1, completed: false });
               setPhase('playing');
             }}

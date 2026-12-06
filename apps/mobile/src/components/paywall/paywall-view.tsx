@@ -84,11 +84,18 @@ export function PaywallView({
 
   const buy = useCallback(
     async (planId: PlanId) => {
+      // Huninin son iki adımı. `purchase_start` mağaza ekranının
+      // açılması demek, `purchase_complete` ödemenin tamamlanması:
+      // ikisinin arasındaki fark "fiyatı görünce vazgeçti"yi
+      // ölçüyor ve varyant karşılaştırmasında asıl aranan bu.
+      track('purchase_start', { variant, plan: planId });
+
       setBusy(true);
       const outcome = await purchase(planId);
       setBusy(false);
 
       if (outcome.status === 'purchased') {
+        track('purchase_complete', { variant, plan: planId });
         finishPurchase();
         return;
       }
@@ -98,7 +105,7 @@ export function PaywallView({
 
       Alert.alert(t('paywall.alertTitle'), t(`billing.${outcome.issue}`));
     },
-    [finishPurchase, purchase, t],
+    [finishPurchase, purchase, t, variant],
   );
 
   const onRestore = useCallback(async () => {
@@ -119,11 +126,15 @@ export function PaywallView({
   const close = useCallback(() => {
     tapFeedback();
     if (withExitOffer && !showExitOffer) {
+      // Kapatmaya çalıştı ama çıkış teklifi araya girdi: paywall
+      // kapanmadı, o yüzden olay da yok. Buraya yazmak her çıkış
+      // teklifini bir vazgeçiş gibi gösterirdi.
       setShowExitOffer(true);
       return;
     }
+    track('paywall_dismiss', { variant, exitOfferSeen: showExitOffer });
     onDismiss();
-  }, [onDismiss, showExitOffer, withExitOffer]);
+  }, [onDismiss, showExitOffer, variant, withExitOffer]);
 
   if (showExitOffer) {
     return (
@@ -131,7 +142,10 @@ export function PaywallView({
         plan={exitOffer}
         busy={busy}
         onAccept={() => void buy(exitOffer.id)}
-        onDismiss={onDismiss}
+        onDismiss={() => {
+          track('paywall_dismiss', { variant, exitOfferSeen: true });
+          onDismiss();
+        }}
       />
     );
   }

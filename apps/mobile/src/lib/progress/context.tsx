@@ -48,6 +48,7 @@ import type { ContentBadge } from '@neuropeak/content';
 import { EMBEDDED_CATALOGUE } from '@/lib/content/catalogue';
 import { useContent } from '@/lib/content/context';
 
+import { track } from '../analytics';
 import { rolloverLeague } from './league';
 import {
   EMPTY_PROGRESS,
@@ -163,6 +164,17 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       const now = new Date();
       const today = toDateKey(now);
       const league = rolloverLeague(stored.league, now, deviceId.current, language, userName);
+
+      // Lig haftalık devirde kapanıyor, yani yükselme kullanıcı
+      // uygulamayı haftadan sonra ilk kez açtığında belli oluyor.
+      // Olayın yeri bu yüzden burası; başka bir an yok.
+      if (league.lastResult?.outcome === 'promote' && league !== stored.league) {
+        track('league_promoted', {
+          from: league.lastResult.tier,
+          to: league.tier,
+          rank: league.lastResult.rank,
+        });
+      }
 
       // Gün değiştiyse görevler yenilenir ve reklam sayacı sıfırlanır.
       const withLeague: ProgressState = league === stored.league ? stored : { ...stored, league };
@@ -290,6 +302,14 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
       const earned = newlyEarnedBadges(badges, badgeContext, current.badges) as ContentBadge[];
       const badgeStars = starsForBadges(earned);
+
+      // Her rozet ayrı olay: bir turda ikisi birden kazanılabiliyor
+      // ve hangisinin kazanıldığı, kaç tane kazanıldığından daha çok
+      // şey söylüyor. Kutlama yalnızca ilkini gösteriyor, ölçüm
+      // hepsini sayıyor.
+      for (const badge of earned) {
+        track('badge_earned', { badge: badge.id, tier: badge.tier });
+      }
 
       const stars =
         current.stars +

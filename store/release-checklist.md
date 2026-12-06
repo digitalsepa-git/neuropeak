@@ -77,6 +77,12 @@ ulaşmıyor; belirleyici olan EAS'teki değerler.
   soru, görev, rozet üst bilgileri); kullanıcı ve analitik ekranları;
   push kampanyası bestecisi ve segment kitle sayaçları.
 - Sayılar veritabanında hesaplanıyor; panel ham olay satırı okumuyor.
+- Huni artık gerçek: on beş olayın dokuzu hiç gönderilmiyordu ve
+  bunların ikisi (`onboarding_complete`, `purchase_complete`) huni
+  adımıydı — ekran "kurulumu bitiren yok, abone olan yok" diyordu.
+  On dördü gönderiliyor; `push_opened` bildirim yanıtı dinleyicisi
+  istediği için bekliyor. Bir test katalogla gönderimi
+  karşılaştırıyor, yani boşluk sessizce geri gelemiyor.
 - Uzaktan kontrol sayfası canlı değerleri okuyor ve yazıyor.
 - Kullanıcılar ekranında ülke dağılımı: kullanıcı, PRO ve yedi
   günde aktif sayısı ülke başına.
