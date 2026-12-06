@@ -1,12 +1,13 @@
 import { palette, radius, spacing } from '@neuropeak/ui';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import Animated, { FadeInDown, ZoomIn } from 'react-native-reanimated';
 
 import { Button, Screen, Text, ThemeProvider, tapFeedback, useTheme } from '@/components/ui';
 import type { Plan } from '@/lib/billing';
 import { usePlanText, useT } from '@/lib/i18n';
+import { PRIVACY_URL, TERMS_URL } from '@/lib/links';
 
 /**
  * Kapat sembolü ayrı bir bileşen çünkü rengini koyu temadan
@@ -137,6 +138,29 @@ export function ExitOffer({ plan, busy, onAccept, onDismiss }: ExitOfferProps) {
             {t('exitOffer.decline')}
           </Text>
         </Pressable>
+
+        {/*
+          Abonelik satan her ekranda kullanım koşulları ve gizlilik
+          politikası bağlantısı bulunmak zorunda (App Store 3.1.2).
+          Paywall'da vardı, burada yoktu — oysa bu ekran da satıyor ve
+          kullanıcının paywall'ı görmeden buraya düşmesi mümkün değil
+          ama geri dönmesi de gerekmiyor.
+        */}
+        <View style={styles.links}>
+          <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(TERMS_URL)}>
+            <Text variant="caption" color="textMuted">
+              {t('paywall.terms')}
+            </Text>
+          </Pressable>
+          <Text variant="caption" color="textMuted">
+            ·
+          </Text>
+          <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(PRIVACY_URL)}>
+            <Text variant="caption" color="textMuted">
+              {t('paywall.privacy')}
+            </Text>
+          </Pressable>
+        </View>
       </Screen>
     </ThemeProvider>
   );
@@ -159,6 +183,12 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     marginBottom: spacing.xl,
     marginTop: spacing.lg,
+  },
+  links: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    justifyContent: 'center',
+    marginTop: spacing.md,
   },
   price: {
     alignItems: 'center',
