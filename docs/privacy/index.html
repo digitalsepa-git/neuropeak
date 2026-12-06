@@ -143,7 +143,7 @@
       </header>
       <main>
         <h1>NeuroPeak Gizlilik Politikası</h1>
-        <p><strong>Son güncelleme:</strong> 24 Ekim 2026</p>
+        <p><strong>Son güncelleme:</strong> 6 Aralık 2026</p>
         <p>
           NeuroPeak: IQ Arena (&quot;uygulama&quot;), zihinsel egzersiz ve eğlence amaçlı mini
           oyunlar ve testler sunar. Bu belge, uygulamanın hangi verileri topladığını, neden
@@ -205,6 +205,21 @@
               <td>Sonuç geçmişini göstermek, puanı yaş grubuyla karşılaştırmak</td>
             </tr>
             <tr>
+              <td>Ülke</td>
+              <td>
+                Cihazının bölge ayarından okunan iki harfli ülke kodu (TR, DE gibi) — konum servisi
+                kullanılmaz, konum izni istenmez
+              </td>
+              <td>Ülke sıralamasını gösterebilmek</td>
+            </tr>
+            <tr>
+              <td>Abonelik</td>
+              <td>
+                Hangi ürünü aldığın, aboneliğin durumu, bitiş tarihi, deneme sürümü olup olmadığı
+              </td>
+              <td>PRO erişimini sunucuda da tanıyabilmek</td>
+            </tr>
+            <tr>
               <td>İlerleme</td>
               <td>XP, seviye, seri gün sayısı, en uzun seri, son etkin gün, seri dondurma hakkı</td>
               <td>Cihaz değiştirsen de ilerlemenin kaybolmaması</td>
@@ -212,31 +227,38 @@
             <tr>
               <td>Kullanım olayları</td>
               <td>
-                Olayın adı (uygulama açılışı, test başlatma/bitirme, oyun bitirme, paywall
-                görüntüleme, reklam izleme), olayla gelen alanlar (oyun kimliği, kategori, zorluk,
-                seviye, test kimliği, IQ puanı, doğru sayısı), platform (iOS/Android) ve zaman
-                damgası
+                Olayın adı (uygulama açılışı, onboarding, test başlatma/bitirme, oyun
+                başlatma/bitirme, paywall görüntüleme/kapatma, satın alma başlatma/tamamlama, reklam
+                izleme, rozet kazanma, lige yükselme, bildirime dokunma), olayla gelen alanlar (oyun
+                kimliği, kategori, zorluk, seviye, test kimliği, IQ puanı, doğru sayısı), platform
+                (iOS/Android) ve zaman damgası
               </td>
               <td>Hangi oyunların oynandığını, nerede takılındığını görmek</td>
             </tr>
           </tbody>
         </table>
         <p>
-          Bu kayıtların hiçbirinde ad, e-posta, telefon numarası, konum, rehber, fotoğraf ya da
-          cihaz kimliği yoktur.
+          Bu kayıtların hiçbirinde ad, e-posta, telefon numarası, rehber, fotoğraf ya da cihaz
+          kimliği yoktur. Saklanan tek yer bilgisi yukarıdaki ülke kodudur; sokak, şehir ya da
+          koordinat düzeyinde bir konum hiçbir zaman toplanmaz.
         </p>
         <h3>3. Üçüncü taraf servisler</h3>
         <ul>
           <li>
             <strong>Google AdMob</strong> — reklamlar açıkken. Reklam göstermek ve ölçmek için
-            Google kendi verilerini toplar (cihaz türü, yaklaşık konum, reklam kimliği gibi).
-            iOS&#39;ta izleme izni istenir; reddedersen reklamlar kişiselleştirilmez ve uygulamanın
-            hiçbir özelliği kapanmaz. Google&#39;ın politikası:
+            Google kendi verilerini toplar (cihaz türü, IP&#39;den çıkarılan yaklaşık konum, cihaz
+            kimliği gibi). <strong>Reklamlar her zaman kişiselleştirilmemiş isteniyor</strong>, yani
+            seni uygulamalar arasında izleyen bir reklam profili kurulmuyor. Bu yüzden iOS&#39;ta
+            izleme izni (App Tracking Transparency) hiç sorulmuyor. Avrupa Ekonomik Alanı, Birleşik
+            Krallık ve düzenlemeli ABD eyaletlerinde reklam istemenin tek koşulu Google&#39;ın onay
+            formunda verdiğin cevap; onay yoksa reklam istenmiyor. Google&#39;ın politikası:
             <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>
           </li>
           <li>
             <strong>RevenueCat</strong> — abonelik açıkken. Satın alma durumunu doğrulamak için
-            mağazadan gelen abonelik bilgilerini işler.
+            mağazadan gelen abonelik bilgilerini işler ve durum değiştiğinde sunucumuza bildirir;
+            biz de aboneliğin durumunu yukarıdaki tabloda yazdığı kadarıyla saklarız. Kart bilgisi
+            ya da ödenen tutar bize hiç gelmez.
             <a href="https://www.revenuecat.com/privacy">https://www.revenuecat.com/privacy</a>
           </li>
           <li>
@@ -261,9 +283,10 @@
           kimliği de onunla gider.
         </p>
         <p>
-          <strong>Bu sürümde henüz bildirim gönderilmiyor:</strong> kimlik saklanıyor ama gönderim
-          altyapısı kurulmadı. Gönderim başladığında bu belge güncellenecek ve üstündeki tarih
-          değişecek.
+          Bir hatırlatma gönderdiğimizde, bildirimin sana ulaşıp ulaşmadığını ve dokunup
+          dokunmadığını kaydediyoruz. Kaydedilen şey o bildirimin kimliği ve zamanı; bildirimin
+          içeriği ya da ne yaptığın değil. Bunu yalnızca gereksiz bildirim göndermemek için
+          tutuyoruz.
         </p>
         <h2>Yapmadıklarımız</h2>
         <ul>

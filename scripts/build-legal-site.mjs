@@ -3,6 +3,12 @@
 // bir adresten erişilebilir olmasını şart koşuyor; adresler
 // `apps/mobile/src/lib/links.ts` içinde yazılı.
 //
+// Destek sayfası da burada: App Store Connect bir **Support URL**
+// istiyor ve e-posta adresi o alana yazılamıyor. Sayfa ayrıca
+// aboneliğin nasıl iptal edileceğini ve hesap kimliğinin nereden
+// alınacağını anlatıyor — hesaplar anonim olduğu için desteğe yazan
+// kişiyi bulmanın başka yolu yok.
+//
 // Bağlantılar göreli: site hem proje sayfasının alt yolunda
 // (`/neuropeak/privacy`) hem de ileride bir alan adının kökünde
 // (`/privacy`) aynı şekilde çalışsın diye.
@@ -52,6 +58,13 @@ const PAGES = [
     other: { href: '../en/terms/', label: 'English' },
   },
   {
+    source: 'legal/support.tr.md',
+    path: 'support',
+    lang: 'tr',
+    title: 'Destek',
+    other: { href: '../en/support/', label: 'English' },
+  },
+  {
     source: 'legal/privacy-policy.en.md',
     path: 'en/privacy',
     lang: 'en',
@@ -64,6 +77,13 @@ const PAGES = [
     lang: 'en',
     title: 'Terms of Use',
     other: { href: '../../terms/', label: 'Türkçe' },
+  },
+  {
+    source: 'legal/support.en.md',
+    path: 'en/support',
+    lang: 'en',
+    title: 'Support',
+    other: { href: '../../support/', label: 'Türkçe' },
   },
 ];
 

@@ -41,12 +41,15 @@ MEASURE
   verbal relationships, logic and arithmetic.
 • The result screen shows your score, your percentile and your verbal,
   numeric, visual and logical sub-dimensions.
-• Advanced, Visual, Logical, Numerical, Verbal and Quick IQ tests
-  unlock with PRO.
+• The Advanced, Numerical, Visual, Verbal and Quick IQ tests and
+  Logical Reasoning unlock with PRO.
+• Three profile tests — Your Mind Archetype, Focus Profile,
+  Personality Map — look at your preferences. They do not score you
+  and they are not a scale.
 
 TRAIN
 • Memory: Card Match, Light Sequence, Digit Span, N-Back, Grid Recall
-• Attention: Colour Trap, Odd One Out, Symbol Hunt, Go/No-Go,
+• Attention: Colour Trap, Odd One Out, Symbol Hunt, Go / No-Go,
   Multi Tracking
 • Logic: Matrix Puzzle, Liquid Sort, Logic Chain, One Line, Connect,
   Find the Way
@@ -87,7 +90,7 @@ for any health decision.
 
 Privacy: https://digitalsepa-git.github.io/neuropeak/en/privacy/
 Terms: https://digitalsepa-git.github.io/neuropeak/en/terms/
-Support: destek@neuropeak.app
+Support: https://digitalsepa-git.github.io/neuropeak/en/support/
 ```
 
 ## Keywords (100 characters, comma-separated, no spaces)
@@ -107,7 +110,10 @@ a weekly league. English and Turkish.
 
 ## Support and marketing URLs
 
-- Support: `https://neuropeak.app/support` — **does not exist yet**
+- Support URL: `https://digitalsepa-git.github.io/neuropeak/en/support/` —
+  **live**. Apple will not take an email address in this field, only a
+  page; the page then gives the support address.
+- Support email: `destek@neuropeak.app` — the mailbox is **not open yet**
 - Marketing: `https://neuropeak.app` — **does not exist yet**
 - Privacy: `https://digitalsepa-git.github.io/neuropeak/en/privacy/` — **live**,
   and Apple requires it
@@ -122,5 +128,9 @@ to 4+.
 ## To keep true
 
 The numbers in the description come from the code: 29 games in
-`GAME_CATALOGUE`, 6 tests in `CONTENT_TESTS`. If the catalogue
-changes, this text has to change with it.
+`GAME_CATALOGUE`, 7 IQ tests in `CONTENT_TESTS`, 3 profile tests in
+`PROFILE_TESTS`. The game names match `title.en` in the catalogue
+exactly. If the catalogue changes, this text has to change with it.
+
+Games by category: memory 5, attention 5, logic 6, math 4, spatial 4,
+verbal 3, speed 2.
