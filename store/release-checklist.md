@@ -384,6 +384,16 @@ TestFlight'ta doldurulacaklar:
 
 ---
 
+### Abonelik ekranları
+
+- Çıkış teklifi ekranında kullanım koşulları ve gizlilik politikası
+  bağlantıları var. Abonelik satan **her** ekranda bulunmaları
+  gerekiyor (App Store 3.1.2); paywall'da vardı, çıkış teklifinde
+  yoktu.
+- Ayarlarda "Satın alımları geri yükle" var. Önceden yalnızca
+  paywall'daydı; yani aboneliği olan ve paywall'ı hiç görmeyen biri
+  telefon değiştirdiğinde ona ulaşamıyordu.
+
 ## İnceleme öncesi riskler
 
 **IQ iddiası.** App Store, ölçüm ve sağlık iddialarına karşı

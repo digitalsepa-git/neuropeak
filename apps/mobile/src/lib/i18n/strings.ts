@@ -1062,6 +1062,17 @@ export const STRINGS = {
     tr: 'Bildirimler açılamadı. Daha sonra tekrar dene.',
     en: 'Could not turn notifications on. Try again later.',
   },
+  'settings.subscription': { tr: 'Abonelik', en: 'Subscription' },
+  'settings.restore': { tr: 'Satın alımları geri yükle', en: 'Restore purchases' },
+  'settings.restoreActive': { tr: 'PRO etkin', en: 'PRO active' },
+  'settings.restoreDone': {
+    tr: 'Aboneliğin geri yüklendi. PRO yeniden etkin.',
+    en: 'Your subscription is back. PRO is active again.',
+  },
+  'settings.restoreNone': {
+    tr: 'Bu Apple kimliğinde geri yüklenecek bir abonelik bulunamadı.',
+    en: 'No subscription to restore was found for this Apple ID.',
+  },
   'settings.about': { tr: 'Hakkında', en: 'About' },
   'settings.privacy': { tr: 'Gizlilik Politikası', en: 'Privacy Policy' },
   'settings.terms': { tr: 'Kullanım Şartları', en: 'Terms of Use' },

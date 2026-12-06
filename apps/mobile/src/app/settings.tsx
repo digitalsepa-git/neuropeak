@@ -46,9 +46,10 @@ export default function SettingsScreen() {
   const t = useT();
   const { language, setLanguage } = useI18n();
   const { setCompleted } = useOnboardingGate();
-  const { isPro, refresh } = usePro();
+  const { isPro, refresh, restore } = usePro();
 
   const [languageOpen, setLanguageOpen] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [notificationsOn, setNotificationsOn] = useState(false);
   const [notificationsBusy, setNotificationsBusy] = useState(false);
 
@@ -103,6 +104,53 @@ export default function SettingsScreen() {
           : t('common.off'),
       icon: 'bell',
       onPress: () => void toggleNotifications(),
+    },
+  ];
+
+  /**
+   * Satın alımları geri yükler.
+   *
+   * Geri yükleme önceden yalnızca paywall'daydı; yani aboneliği
+   * olan biri — paywall'ı hiç görmeyen biri — telefonunu
+   * değiştirdiğinde ona ulaşamıyordu. App Store otomatik yenilenen
+   * abonelikte geri yükleme yolunu şart koşuyor ve kullanıcının onu
+   * satın alma ekranında araması beklenmiyor.
+   *
+   * Sonucu söylemek önemli: sessizce bitirmek, "çalıştı mı
+   * çalışmadı mı" sorusunu kullanıcıya bırakırdı. Bulunamadı ile
+   * hata ayrı cümleler — ilki beklenen bir sonuç, ikincisi değil.
+   */
+  const restorePurchases = async () => {
+    if (restoring) return;
+    setRestoring(true);
+    const outcome = await restore();
+    setRestoring(false);
+
+    if (outcome.status === 'purchased') {
+      Alert.alert(t('paywall.restoreAlertTitle'), t('settings.restoreDone'));
+      return;
+    }
+
+    if (outcome.status === 'cancelled') return;
+
+    // `no_subscription` beklenen bir sonuç: bu Apple kimliğinde
+    // geri yüklenecek bir şey yok. Diğerleri gerçekten hata ve
+    // kendi cümlelerini taşıyor.
+    Alert.alert(
+      t('paywall.restoreAlertTitle'),
+      outcome.issue === 'no_subscription'
+        ? t('settings.restoreNone')
+        : t(`billing.${outcome.issue}`),
+    );
+  };
+
+  const subscription: Row[] = [
+    {
+      id: 'restore',
+      label: t('settings.restore'),
+      value: isPro ? t('settings.restoreActive') : undefined,
+      icon: 'star',
+      onPress: () => void restorePurchases(),
     },
   ];
 
@@ -166,6 +214,14 @@ export default function SettingsScreen() {
       <Section title={t('settings.preferences')}>
         <Card padding="xs">
           {preferences.map((row) => (
+            <SettingsRow key={row.id} row={row} />
+          ))}
+        </Card>
+      </Section>
+
+      <Section title={t('settings.subscription')}>
+        <Card padding="xs">
+          {subscription.map((row) => (
             <SettingsRow key={row.id} row={row} />
           ))}
         </Card>
