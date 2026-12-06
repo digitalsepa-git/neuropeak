@@ -19,7 +19,17 @@ import { describe, expect, it } from 'vitest';
  * ekranının sessizce yeniden oluşmasını engellemeye yetiyor.
  */
 
-const SOURCE = join(import.meta.dirname, '..');
+/**
+ * Betik `scripts/` altında, `apps/mobile/src` altında değil.
+ *
+ * Mobil çalışma alanının tsconfig'i Node tiplerini tanımıyor —
+ * tanısaydı uygulama kodu da `node:fs` gibi şeylere uzanabilirdi ve
+ * React Native'de böyle bir şey yok. Depo düzeyindeki araçlar zaten
+ * burada duruyor (`seed-content.ts`, `generate-db-types.mjs`) ve bu
+ * da öyle bir araç: tek bir dosyanın değil, katalogla kaynağın
+ * tutarlılığının testi.
+ */
+const SOURCE = join(import.meta.dirname, '..', 'apps', 'mobile', 'src');
 
 function sourceFiles(directory: string): string[] {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
