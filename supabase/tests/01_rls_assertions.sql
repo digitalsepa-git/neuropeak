@@ -518,6 +518,109 @@ $$;
 reset role;
 reset request.jwt.claims;
 
+-- ---------------------------------------------------------------- bildirim açılması
+
+-- Gönderilmiş bir kampanya ve iki teslim. Gönderimi yalnızca
+-- gönderen servis yazabildiği için bu satırlar `service_role` ile
+-- kuruluyor; panelin bunu yapamadığı yukarıda sınandı.
+set local role service_role;
+
+insert into public.push_campaigns
+  (id, segment_id, title_tr, body_tr, title_en, body_en,
+   status, sent_at, recipient_count, delivered_count)
+values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'everyone',
+   'Serin bekliyor', 'Bugün bir tur at.', 'Your streak is waiting', 'Play a round today.',
+   'sent', now(), 2, 2);
+
+insert into public.push_deliveries (campaign_id, user_id)
+values
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '11111111-1111-1111-1111-111111111111'),
+  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', '22222222-2222-2222-2222-222222222222');
+
+reset role;
+
+-- Kullanıcı yalnızca kendi teslimini açılmış işaretleyebiliyor.
+do $$
+declare
+  touched integer;
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  update public.push_deliveries
+  set opened_at = now()
+  where campaign_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+    and opened_at is null;
+
+  get diagnostics touched = row_count;
+  assert touched = 1, 'kullanıcı başkasının teslimini de işaretleyebildi';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+do $$
+begin
+  assert (select opened_count from public.push_campaigns
+          where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') = 1,
+    'açılma sayacı artmadı';
+
+  assert (select count(*) from public.push_deliveries
+          where campaign_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+            and opened_at is not null) = 1,
+    'tek açılmada iki teslim işaretlendi';
+end;
+$$;
+
+-- İkinci kez açmak sayacı artırmıyor. Uygulama zaten `opened_at is
+-- null` koşuluyla yazıyor, ama sayacın doğruluğu oradaki koşula
+-- bağlı kalmamalı: burada koşul bilerek kaldırılıyor.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111","role":"authenticated"}';
+
+  update public.push_deliveries
+  set opened_at = now()
+  where campaign_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
+do $$
+begin
+  assert (select opened_count from public.push_campaigns
+          where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa') = 1,
+    'aynı açılma iki kez sayıldı';
+end;
+$$;
+
+-- Sayaç kapısı gönderilmiş kampanyayı çözmüyor: yönetici hâlâ
+-- dokunamıyor.
+do $$
+begin
+  set local role authenticated;
+  set local request.jwt.claims = '{"sub":"22222222-2222-2222-2222-222222222222","role":"authenticated"}';
+
+  begin
+    update public.push_campaigns
+    set title_tr = 'Sonradan değiştirildi'
+    where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+    raise exception 'gönderilmiş kampanya panelden değiştirilebildi';
+  exception
+    when raise_exception then
+      if sqlerrm not like '%gönderen servis%' then raise; end if;
+  end;
+end;
+$$;
+
+reset role;
+reset request.jwt.claims;
+
 -- ---------------------------------------------------------------- analitik
 
 -- İki kullanıcı: biri huninin tamamını, diğeri yarısını yapmış.

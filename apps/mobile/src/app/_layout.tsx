@@ -22,6 +22,7 @@ import { ContentProvider } from '@/lib/content/context';
 import { ProgressProvider } from '@/lib/progress/context';
 import { loadOnboardingState } from '@/lib/onboarding';
 import { OnboardingGateProvider, useOnboardingGate } from '@/lib/onboarding-context';
+import { startPushOpenTracking } from '@/lib/push/opens';
 import { RemoteConfigProvider } from '@/lib/remote/context';
 import { useSyncBootstrap } from '@/lib/sync/use-sync';
 
@@ -58,6 +59,10 @@ export default function RootLayout() {
     track('app_open');
     return startAnalytics();
   }, []);
+
+  // Bildirime dokunan kullanıcı. Burada, `ready` kontrolünün
+  // üstünde: soğuk açılışta yanıt fontlar yüklenmeden okunabilsin.
+  useEffect(() => startPushOpenTracking(), []);
 
   // Fontlar ve onboarding durumu hazır olana kadar açılış ekranı görünür
   // kalır; yanlış ekranın bir an görünmesini engeller.

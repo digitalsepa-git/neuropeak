@@ -80,9 +80,12 @@ ulaşmıyor; belirleyici olan EAS'teki değerler.
 - Huni artık gerçek: on beş olayın dokuzu hiç gönderilmiyordu ve
   bunların ikisi (`onboarding_complete`, `purchase_complete`) huni
   adımıydı — ekran "kurulumu bitiren yok, abone olan yok" diyordu.
-  On dördü gönderiliyor; `push_opened` bildirim yanıtı dinleyicisi
-  istediği için bekliyor. Bir test katalogla gönderimi
+  On beşinin on beşi de gönderiliyor. Bir test katalogla gönderimi
   karşılaştırıyor, yani boşluk sessizce geri gelemiyor.
+- Bildirim açılması ölçülüyor: kullanıcı bildirime dokununca
+  `push_deliveries.opened_at` doluyor ve `push_campaigns.opened_count`
+  tetikleyiciyle artıyor. Push ekranında gönderilen kampanyaların
+  alıcı, teslim, açılma ve oran sütunları var.
 - Uzaktan kontrol sayfası canlı değerleri okuyor ve yazıyor.
 - Kullanıcılar ekranında ülke dağılımı: kullanıcı, PRO ve yedi
   günde aktif sayısı ülke başına.
