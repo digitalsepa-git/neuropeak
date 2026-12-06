@@ -1,5 +1,6 @@
 import { Platform, TurboModuleRegistry } from 'react-native';
 
+import { decideAds, type ConsentReading } from './consent';
 import type { AdOutcome, AdProvider } from './types';
 
 const iosInterstitial = process.env.EXPO_PUBLIC_ADMOB_IOS_INTERSTITIAL;
@@ -57,18 +58,64 @@ type AdEventInfo = {
 
 let modulePromise: Promise<AdsModule> | null = null;
 let initialised = false;
+let adsAllowed = false;
+
+/**
+ * Google'ın onay çerçevesi (UMP).
+ *
+ * Form yalnızca gerektiği yerde çıkıyor — Avrupa Ekonomik Alanı,
+ * Birleşik Krallık, düzenlemeli ABD eyaletleri — başka yerde
+ * `gatherConsent` hiçbir şey göstermeden "istenebilir" diyor.
+ * Reklamlar kişiselleştirilmemiş olsa da bu adım gerekiyor: onay,
+ * reklamın kişiselleştirilmesinden önce cihazda veri saklamayla
+ * ilgili.
+ *
+ * Toplama başarısız olursa SDK'nın önceki oturumdan hatırladığına
+ * bakılıyor; kararın kendisi `consent.ts` içinde ve testli.
+ */
+async function gatherConsent(module: AdsModule): Promise<void> {
+  let fresh: ConsentReading | null = null;
+  let cached: ConsentReading | null = null;
+
+  try {
+    fresh = await module.AdsConsent.gatherConsent();
+  } catch {
+    try {
+      cached = await module.AdsConsent.getConsentInfo();
+    } catch {
+      cached = null;
+    }
+  }
+
+  adsAllowed = decideAds(fresh, cached).allowed;
+}
 
 async function loadAds(): Promise<AdsModule> {
   modulePromise ??= import('react-native-google-mobile-ads');
   const module = await modulePromise;
 
   if (!initialised) {
+    // Onay önce: SDK'yı onay alınmadan başlatmak, ilk isteğin
+    // onaysız gitmesi demek olurdu.
+    await gatherConsent(module);
     await module.default().initialize();
     initialised = true;
   }
 
   return module;
 }
+
+/**
+ * Her istekte kişiselleştirme kapalı.
+ *
+ * Kullanıcı AEA formunda kişiselleştirmeye izin verse bile
+ * istemiyoruz: iOS'ta izleme izni hiç sorulmuyor
+ * (`app.config.ts`), yani orada zaten mümkün değil. İki platformu
+ * ayırmak, App Privacy anketindeki "izleme yok" beyanını yalnızca
+ * iOS için doğru kılardı; aynı kodun iki ayrı gizlilik duruşu
+ * olmasın.
+ */
+const REQUEST_OPTIONS = { requestNonPersonalizedAdsOnly: true } as const;
 
 /**
  * Reklamı yükleyip gösterir ve kapanmasını bekler.
@@ -86,6 +133,11 @@ async function present(kind: 'interstitial' | 'rewarded'): Promise<AdOutcome> {
     const module = await loadAds();
     const unitId = kind === 'interstitial' ? interstitialUnit : rewardedUnit;
     if (unitId === undefined) return { status: 'unavailable' };
+
+    // Onay yoksa reklam istenmiyor. Çağıran için "reklam yok" ile
+    // "reklam gösterilemedi" aynı sonuç; ödüllü reklamda ödül
+    // verilmiyor, çünkü reklam gerçekten izlenmedi.
+    if (!adsAllowed) return { status: 'unavailable' };
 
     return await new Promise<AdOutcome>((resolve) => {
       let earned = false;
@@ -125,12 +177,15 @@ async function present(kind: 'interstitial' | 'rewarded'): Promise<AdOutcome> {
       const ad =
         kind === 'interstitial'
           ? (() => {
-              const interstitial = module.InterstitialAd.createForAdRequest(unitId);
+              const interstitial = module.InterstitialAd.createForAdRequest(
+                unitId,
+                REQUEST_OPTIONS,
+              );
               unsubscribe = interstitial.addAdEventsListener<AdEvent>(handle);
               return interstitial;
             })()
           : (() => {
-              const rewarded = module.RewardedAd.createForAdRequest(unitId);
+              const rewarded = module.RewardedAd.createForAdRequest(unitId, REQUEST_OPTIONS);
               unsubscribe = rewarded.addAdEventsListener<AdEvent | RewardedEvent>(handle);
               return rewarded;
             })();

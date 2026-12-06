@@ -310,6 +310,34 @@ kaydederken onlar da yazılıyor — "satırı yok" ile "varsayılan
 yazılı" aynı şey değil, ilkinde değer bir sonraki sürümde
 değişebilir.
 
+**İzleme yok, reklamlar kişiselleştirilmemiş.** Uygulama iOS'ta
+izleme izni istemiyor: `userTrackingUsageDescription` verilmiyor,
+yani `NSUserTrackingUsageDescription` Info.plist'e hiç girmiyor —
+`expo prebuild` çıktısında doğrulandı. Reklam isteklerinin hepsi
+`requestNonPersonalizedAdsOnly` ile gidiyor, Android'de de. İki
+platformu ayırmak App Privacy'deki "izleme yok" beyanını yalnızca
+iOS için doğru kılardı.
+
+Bedeli açık ve bilerek kabul edildi: kişiselleştirilmiş reklam daha
+çok kazandırıyor. Karşılığında izin ekranı yok ve ankette izleme
+beyanı gerekmiyor.
+
+**Onay (UMP) akışı eklendi.** Reklamlar kişiselleştirilmemiş olsa da
+Avrupa Ekonomik Alanı, Birleşik Krallık ve düzenlemeli ABD
+eyaletlerinde onay gerekiyor; onay reklamın kişiselleştirilmesinden
+değil, cihazda veri saklamaktan doğuyor. SDK başlatılmadan önce
+`AdsConsent.gatherConsent()` çağrılıyor ve `canRequestAds` yanlışsa
+reklam istenmiyor. Onay okunamazsa reklam istenmiyor: "bilmiyorum"u
+"serbest" diye okumak, onay hiç çalışmayan bir kurulumda sessizce
+onaysız reklam göstermek olurdu.
+
+> **Senin yapman gereken:** AdMob panelinde **Privacy & messaging →
+> GDPR** altında bir mesaj oluşturup yayımla (Avrupa'ya açılmayacak
+> olsan bile; App Store dünya geneline açık). Mesaj yoksa AEA'daki
+> kullanıcılarda `canRequestAds` yanlış kalabilir ve orada hiç
+> reklam görünmez. Aynı yerde **US states** mesajı da var; Kaliforniya
+> ve benzeri eyaletler için.
+
 Yeni reklam birimlerinin sunmaya başlaması bir saati bulabiliyor.
 Kimlikler boşken uygulama reklamsız derleniyordu: reklam birimi
 kimliği olmayınca `admob.ts` hiç reklam istemiyor. Uygulama
