@@ -12,6 +12,7 @@ import { OptionRow } from '@/components/onboarding/option-row';
 import { StepProgress } from '@/components/onboarding/step-progress';
 import { PaywallView } from '@/components/paywall/paywall-view';
 import { Button, ProgressBar, Text, tapFeedback, useTheme } from '@/components/ui';
+import { track } from '@/lib/analytics';
 import { useLabels, useT } from '@/lib/i18n';
 import type { StringKey } from '@/lib/i18n';
 import { useOnboardingGate } from '@/lib/onboarding-context';
@@ -90,6 +91,13 @@ export default function OnboardingScreen() {
   };
   const { setCompleted } = useOnboardingGate();
   const [stepIndex, setStepIndex] = useState(0);
+
+  // Huninin ikinci adımı buradan başlıyor. Ekran açıldığında bir
+  // kez: adım adım ilerlemek ayrı bir olay değil, kurulumu açmak
+  // ile bitirmek arasındaki fark yeterince şey söylüyor.
+  useEffect(() => {
+    track('onboarding_start');
+  }, []);
   const [answers, setAnswers] = useState<OnboardingAnswers>(EMPTY_ANSWERS);
   const [saving, setSaving] = useState(false);
 
@@ -116,6 +124,16 @@ export default function OnboardingScreen() {
         dedupeKey: 'self',
       });
       setSaving(false);
+
+      // "Kurulumu bitirdi" cevapların kaydedilmesi demek, kapının
+      // açılması değil: sonraki adım paywall ve oradan satın almadan
+      // çıkmak kurulumu yarıda bırakmış saymaz. Paywall'ın kendi
+      // olayları zaten ayrı.
+      track('onboarding_complete', {
+        notifications: granted,
+        focusAreas: finalAnswers.focusAreas.length,
+      });
+
       // Cevaplar kaydedildi; son adım paywall. Kapı ancak oradan çıkınca
       // açılır, böylece onboarding yarıda kalmış sayılmaz.
       goNext();
