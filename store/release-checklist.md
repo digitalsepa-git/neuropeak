@@ -7,69 +7,39 @@ Supabase artık bağlı; kalanların hepsi Apple tarafında.
 
 ---
 
-## Şu an yolu kapatan tek şey: `neuropeak.app`
+## Destek adresi: `digitalsepa@gmail.com`
 
-**Alan adı kayıtlı değil.** 7 Aralık 2026'da bakıldı: `neuropeak.app`
-için ne NS ne de SOA kaydı var, yani alan adı alınmamış.
+**`neuropeak.app` hiç alınmamıştı.** 7 Aralık 2026'da bakıldı: alan
+adının ne NS ne de SOA kaydı var. Metinlerde yazılı olan
+`destek@neuropeak.app` bu yüzden mektup alamıyordu — MX kaydı olmayan
+bir adrese yazılan her mektup geri döner. Yani destek kutusu
+görünürde vardı, gerçekte kapalıydı: kullanıcı ulaşamaz, Apple
+inceleme sırasında yazarsa o da ulaşamaz, ve alan adını sonradan
+başkası alırsa veri silme talepleri ona gider.
 
-Bunun önemi, bir pazarlama adresinin eksik olması değil:
+Alan adı almaya gerek görülmedi. Apple'ın **zorunlu** tuttuğu iki
+adres — gizlilik politikası ve destek sayfası — zaten GitHub
+Pages'te çalışıyor; e-postanın kendi alan adında olması hiçbir yerde
+şart değil. Adres çalışan bir kutuya çevrildi ve dokuz yerde
+değişti: `links.ts`, site üreticisinin altlığı
+(`scripts/build-legal-site.mjs`), iki gizlilik politikası, iki
+kullanım şartı, iki destek sayfası, iki mağaza metni.
 
-- `destek@neuropeak.app` adresi **şu anda canlı olan** gizlilik
-  politikasında, kullanım şartlarında, destek sayfasında, uygulamanın
-  Ayarlar → E-posta Desteği satırında (`links.ts`) ve mağaza
-  metinlerinde yazılı.
-- MX kaydı olmadığı için o adrese yazılan her mektup geri dönüyor.
-  Kullanıcı desteğe ulaşamıyor; Apple inceleme sırasında yazarsa o da
-  ulaşamıyor.
-- Alan adı başkasının eline geçerse NeuroPeak kullanıcılarının destek
-  ve veri silme talepleri ona gider.
+Altlık markdown'da değil üretici betikte duruyordu; yalnızca
+`legal/` altında arayan biri onu kaçırır ve site eski adresle
+yayımlanmaya devam ederdi.
 
-İki çıkış yolu var; **önerilen birincisi**:
+**Bu bir derleme daha istiyor.** 11. derlemenin içinde eski adres
+gömülü: Ayarlar → E-posta Desteği ölü bir adrese taslak açıyor.
+Adres değişikliği uygulamaya ancak yeni derlemeyle girer, o yüzden
+mağazaya giden derleme 12 ya da sonrası olmalı.
 
-1. **`neuropeak.app`'i al** (yılda ~15–20 $). Markanın adı zaten her
-   yerde yazılı. Sonra ücretsiz e-posta yönlendirme kur (Cloudflare
-   Email Routing ya da kayıt şirketinin kendi yönlendirmesi):
-   `destek@neuropeak.app` → kendi gelen kutun. Hiçbir kod değişmez.
-   Ek kazanç: Apple'ın istediği pazarlama adresi ve ileride GitHub
-   Pages'e özel alan adı (`neuropeak.app/privacy`).
-2. Alan adı almak istemiyorsan gerçekten sahip olduğun bir adres seç
-   (ücretsiz bir Gmail olabilir). O zaman adres sekiz yerde
-   değişir — `links.ts`, iki gizlilik politikası, iki kullanım
-   şartı, iki destek sayfası, iki mağaza metni — ve site yeniden
-   üretilir. Bu bir commit'lik iş.
-
-Hangisi olursa olsun **Connect'e girmeden önce** halledilmeli:
-destek adresi hem App Store kaydının zorunlu alanı, hem de
-TestFlight'ın geri bildirim adresi.
+İleride markaya uyan bir adres istenirse sıra şu: önce `neuropeak.app`
+alınır, sonra e-posta yönlendirme kurulur (Cloudflare Email Routing
+ücretsiz), en son adres bu dokuz yerde değişir ve yeni derleme
+çıkar. Yayın için gerekmiyor.
 
 ---
-
-## Yayından önce kapatılması şart olan üç şey
-
-İlk TestFlight derlemesi (1.0.0, build 3) bunlar **olmadan** çıktı;
-bilerek, inceleme için değişken sayısını azaltmak ve zinciri erken
-görmek için. **Üçü de kapandı.** Ama 3 Kasım 2026'daki son üretim
-derlemesi (build 7) de üçünü taşımıyordu; değişkenler ondan sonra
-tanımlandı. Yani üçünün birden içinde olduğu ilk derleme 5 Aralık
-2026'da başlatıldı ve EAS günlüğü dokuz değişkeni de yüklediğini
-söylüyor.
-
-1. ~~**Supabase bağlı olacak.**~~ 5 Aralık 2026'da proje Pro'ya
-   geçti, on bir migration ve içerik uygulandı, yönetici hesabı
-   açıldı. → madde 1.
-2. ~~**Satın alma çalışacak.**~~ Ürünler, RevenueCat kurulumu ve
-   `EXPO_PUBLIC_REVENUECAT_IOS_KEY` tamam. Geriye App Store
-   Connect'in istediği paywall ekran görüntüsü kaldı. → madde 4.
-3. ~~**Reklamlar olacak.**~~ Altı AdMob kimliği de EAS'te. Reklamlar
-   yine de hemen akmaya başlamayacak: ödeme profili ve mağaza
-   bağlantısı bekliyor, ama bunlar incelemeyi engellemiyor.
-   → madde 5.
-
-Dokuz ortam değişkeni üç ortamda da (production, preview,
-development) eksiksiz. Hangi ortamın kullanılacağı artık
-`eas.json`'da her profilde açıkça yazıyor; eskiden EAS bunu
-çıkarsıyordu ve yalnızca `production-simulator` profilinde yazılıydı. `.env` git tarafından yok sayıldığı için bulut derlemesine
-ulaşmıyor; belirleyici olan EAS'teki değerler.
 
 ## Kodda hazır olanlar
 
@@ -257,8 +227,8 @@ o yüzden bu adres **Pages açık kaldığı sürece** geçerli. Alan adı
 alınırsa Pages'e özel alan adı tanımlanır ve `links.ts` ile mağaza
 metinlerindeki adresler `https://neuropeak.app/...` olur.
 
-`destek@neuropeak.app` kutusu açılmadı ve alan adı da alınmadı —
-en üstteki bölüme bak. Bu belgedeki tek gerçek engel bu.
+Destek adresi artık `digitalsepa@gmail.com`; neden ve nasıl
+kurulacağı en üstteki bölümde.
 
 ### 3. Apple Developer Program
 
@@ -473,7 +443,7 @@ TestFlight'ta doldurulacaklar:
 
 - **Beta App Description** — `store/listing/tr.md` içindeki promosyon
   metni yeterli.
-- **Feedback Email** — `destek@neuropeak.app`.
+- **Feedback Email** — `digitalsepa@gmail.com`.
 - **Beta App Review Information** — test hesabı gerekmiyor; uygulama
   hesapsız çalışıyor. Not alanına şunu yazmak incelemeyi hızlandırır:
   _"Uygulama hesap gerektirmez. Temel IQ Testi ücretsizdir ve

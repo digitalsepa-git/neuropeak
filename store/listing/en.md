@@ -113,7 +113,9 @@ a weekly league. English and Turkish.
 - Support URL: `https://digitalsepa-git.github.io/neuropeak/en/support/` —
   **live**. Apple will not take an email address in this field, only a
   page; the page then gives the support address.
-- Support email: `destek@neuropeak.app` — the mailbox is **not open yet**
+- Support email: `digitalsepa@gmail.com` — a mailbox that works.
+  `neuropeak.app` was never registered, so no address there is used:
+  without an MX record the mail bounces.
 - Marketing: `https://neuropeak.app` — **does not exist yet**
 - Privacy: `https://digitalsepa-git.github.io/neuropeak/en/privacy/` — **live**,
   and Apple requires it

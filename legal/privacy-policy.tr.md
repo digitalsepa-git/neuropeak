@@ -1,6 +1,6 @@
 # NeuroPeak Gizlilik Politikası
 
-**Son güncelleme:** 6 Aralık 2026
+**Son güncelleme:** 7 Aralık 2026
 
 NeuroPeak: IQ Arena ("uygulama"), zihinsel egzersiz ve eğlence amaçlı
 mini oyunlar ve testler sunar. Bu belge, uygulamanın hangi verileri
@@ -102,7 +102,7 @@ veriler uygulamayı silince gider.
 ## Haklarını nasıl kullanırsın
 
 Hesap olmadığı için verini rastgele kimliğinle buluruz. Silme ya da
-kopya talebin için <destek@neuropeak.app> adresine yaz; uygulamadaki
+kopya talebin için <digitalsepa@gmail.com> adresine yaz; uygulamadaki
 **Ayarlar → E-posta Desteği** satırı bu adresi açar. Talebi 30 gün
 içinde yanıtlarız. Rastgele kimliğini bilmediğimiz bir talepte veriyi
 eşleştiremeyebileceğimizi baştan söyleyelim; uygulamayı sildiysen
@@ -121,4 +121,4 @@ olursa uygulama içinde bildiririz.
 
 ## İletişim
 
-<destek@neuropeak.app>
+<digitalsepa@gmail.com>
