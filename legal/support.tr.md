@@ -2,7 +2,7 @@
 
 NeuroPeak: IQ Arena ile ilgili her konuda yazabilirsiniz.
 
-**destek@neuropeak.app**
+**digitalsepa@gmail.com**
 
 Genelde iki iş günü içinde dönüyoruz.
 

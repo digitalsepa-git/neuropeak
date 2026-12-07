@@ -110,7 +110,9 @@ ve haftalık lig. Türkçe ve İngilizce.
 - Destek URL'si: `https://digitalsepa-git.github.io/neuropeak/support/` —
   **canlı**. Apple bu alana e-posta adresi kabul etmiyor, sayfa istiyor;
   sayfa da destek adresini veriyor.
-- Destek e-postası: `destek@neuropeak.app` — kutu **henüz açılmadı**
+- Destek e-postası: `digitalsepa@gmail.com` — çalışan bir kutu.
+  `neuropeak.app` alınmadı; oraya ait bir adres kullanılmıyor çünkü
+  MX kaydı olmadan mektup geri döner.
 - Pazarlama: `https://neuropeak.app` — **henüz yok**, zorunlu değil
 - Gizlilik: `https://digitalsepa-git.github.io/neuropeak/privacy/` — **canlı**; Apple bunu
   zorunlu tutuyor. Alan adı alınırsa Pages'e özel alan adı tanımlanıp

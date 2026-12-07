@@ -36,7 +36,7 @@ const COLOR = {
   white: '#FFFFFF',
 };
 
-const SUPPORT_EMAIL = 'destek@neuropeak.app';
+const SUPPORT_EMAIL = 'digitalsepa@gmail.com';
 
 /**
  * Her belge iki dilde duruyor. `path` çıktıdaki klasör, `other` da aynı

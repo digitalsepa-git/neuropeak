@@ -86,4 +86,4 @@ significant change we will also tell you inside the app.
 
 ## 12. Contact
 
-<destek@neuropeak.app>
+<digitalsepa@gmail.com>

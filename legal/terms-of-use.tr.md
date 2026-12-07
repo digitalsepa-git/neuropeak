@@ -86,4 +86,4 @@ olursa uygulama içinde bildiririz.
 
 ## 12. İletişim
 
-<destek@neuropeak.app>
+<digitalsepa@gmail.com>
