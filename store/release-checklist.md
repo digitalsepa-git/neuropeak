@@ -4,7 +4,43 @@ Kodla yapılabilecek her şey yapıldı. Kalanlar senin hesaplarını
 istiyor: App Store Connect kaydı, mağaza metinleri ve anketler.
 
 Supabase artık bağlı; kalanların hepsi Apple tarafında.
-**Apple üyeliği** olmadan TestFlight'a yükleme yapılamaz.
+
+---
+
+## Şu an yolu kapatan tek şey: `neuropeak.app`
+
+**Alan adı kayıtlı değil.** 7 Aralık 2026'da bakıldı: `neuropeak.app`
+için ne NS ne de SOA kaydı var, yani alan adı alınmamış.
+
+Bunun önemi, bir pazarlama adresinin eksik olması değil:
+
+- `destek@neuropeak.app` adresi **şu anda canlı olan** gizlilik
+  politikasında, kullanım şartlarında, destek sayfasında, uygulamanın
+  Ayarlar → E-posta Desteği satırında (`links.ts`) ve mağaza
+  metinlerinde yazılı.
+- MX kaydı olmadığı için o adrese yazılan her mektup geri dönüyor.
+  Kullanıcı desteğe ulaşamıyor; Apple inceleme sırasında yazarsa o da
+  ulaşamıyor.
+- Alan adı başkasının eline geçerse NeuroPeak kullanıcılarının destek
+  ve veri silme talepleri ona gider.
+
+İki çıkış yolu var; **önerilen birincisi**:
+
+1. **`neuropeak.app`'i al** (yılda ~15–20 $). Markanın adı zaten her
+   yerde yazılı. Sonra ücretsiz e-posta yönlendirme kur (Cloudflare
+   Email Routing ya da kayıt şirketinin kendi yönlendirmesi):
+   `destek@neuropeak.app` → kendi gelen kutun. Hiçbir kod değişmez.
+   Ek kazanç: Apple'ın istediği pazarlama adresi ve ileride GitHub
+   Pages'e özel alan adı (`neuropeak.app/privacy`).
+2. Alan adı almak istemiyorsan gerçekten sahip olduğun bir adres seç
+   (ücretsiz bir Gmail olabilir). O zaman adres sekiz yerde
+   değişir — `links.ts`, iki gizlilik politikası, iki kullanım
+   şartı, iki destek sayfası, iki mağaza metni — ve site yeniden
+   üretilir. Bu bir commit'lik iş.
+
+Hangisi olursa olsun **Connect'e girmeden önce** halledilmeli:
+destek adresi hem App Store kaydının zorunlu alanı, hem de
+TestFlight'ın geri bildirim adresi.
 
 ---
 
@@ -104,7 +140,8 @@ kullanıyorsa orada görünüyor; panel bunu kendi altında yazıyor.
 sayılıyor ki pay sessizce şişmesin.
 
 Bu alan **yeni bir derleme ister**: 8. derleme ülkeyi yazmıyor, o
-yüzden bugünkü kayıtların hepsi "bilinmiyor".
+yüzden o derlemeden gelen kayıtların hepsi "bilinmiyor". 11. derleme
+(1.0.0, 6 Aralık 2026) ülkeyi yazan ilk üretim derlemesi.
 
 **Yetki nerede duruyor.** Panelde `service_role` anahtarı yok; her
 sorgu yöneticinin kendi oturumuyla gidiyor ve izin RLS'te yazılı.
@@ -128,7 +165,8 @@ yani bir migration ilkeyi gevşetirse CI düşüyor.
 
 ### Belgeler
 
-- `legal/` — gizlilik politikası ve kullanım şartları, iki dilde.
+- `legal/` — gizlilik politikası, kullanım şartları ve destek
+  sayfası, iki dilde.
 - `store/listing/{tr,en}.md` — mağaza metinleri.
 - `store/app-privacy.md` — Apple'ın App Privacy anketinin yanıtları,
   hangi kodun hangi veriyi gönderdiğiyle birlikte.
@@ -197,12 +235,19 @@ destekliyor.
 
 `legal/` altındaki belgeler artık bir siteye dönüşüyor:
 `scripts/build-legal-site.sh` onları `docs/` altına yazıyor, GitHub
-Pages de `main` dalının o klasörünü sunuyor. Dört sayfa, iki dil:
+Pages de `main` dalının o klasörünü sunuyor. Altı sayfa, iki dil:
 
 - <https://digitalsepa-git.github.io/neuropeak/privacy/>
 - <https://digitalsepa-git.github.io/neuropeak/terms/>
+- <https://digitalsepa-git.github.io/neuropeak/support/>
 - <https://digitalsepa-git.github.io/neuropeak/en/privacy/>
 - <https://digitalsepa-git.github.io/neuropeak/en/terms/>
+- <https://digitalsepa-git.github.io/neuropeak/en/support/>
+
+Destek sayfası App Store Connect'in **Support URL** alanı için var:
+Apple o alana e-posta adresi kabul etmiyor, sayfa istiyor. Sayfa da
+destek adresini veriyor — o yüzden yukarıdaki alan adı meselesi bu
+sayfayı da etkiliyor.
 
 Belgeler değişirse CI uyarıyor (`npm run legal:check`); siteyi
 yeniden üretmek için `npm run legal:build`.
@@ -212,16 +257,16 @@ o yüzden bu adres **Pages açık kaldığı sürece** geçerli. Alan adı
 alınırsa Pages'e özel alan adı tanımlanır ve `links.ts` ile mağaza
 metinlerindeki adresler `https://neuropeak.app/...` olur.
 
-`destek@neuropeak.app` kutusu hâlâ açılmadı; şu an yalnızca
-`links.ts`, site altlığı ve mağaza metinlerinde yazılı.
+`destek@neuropeak.app` kutusu açılmadı ve alan adı da alınmadı —
+en üstteki bölüme bak. Bu belgedeki tek gerçek engel bu.
 
 ### 3. Apple Developer Program
 
-- Üyelik (yıllık ücretli) ve App Store Connect erişimi.
-- App Store Connect'te `com.neuropeak.iqarena` kimliğiyle uygulama
-  kaydı.
-- `eas.json` içindeki `ascAppId` ve `appleTeamId` yer tutucularını
-  gerçek değerlerle doldur.
+- ~~Üyelik ve App Store Connect erişimi.~~ **Tamam.**
+- ~~`com.neuropeak.iqarena` kimliğiyle uygulama kaydı.~~ **Tamam.**
+- ~~`eas.json` içindeki `ascAppId` ve `appleTeamId`.~~ **Tamam** —
+  takım `2SH6N4AK3P`, uygulama `6828420507`. `eas submit` artık
+  soru sormadan çalışır.
 
 ### 4. Abonelik ürünleri — **kuruldu**
 
@@ -437,6 +482,10 @@ TestFlight'ta doldurulacaklar:
 ### 7. Mağaza kaydı
 
 - `store/listing/{tr,en}.md` metinlerini App Store Connect'e aktar.
+  Sayılar ve oyun adları katalogla birebir doğrulandı (7 Aralık 2026);
+  dipnottaki dağılım değişmediği sürece metne dokunmaya gerek yok.
+- **Support URL** alanına destek sayfasının adresini yaz, e-posta
+  değil: Apple o alanda e-posta kabul etmiyor.
 - `store/screenshots/{tr,en}/` içindeki altı görseli her dil için
   yükle (6.9", 1320×2868).
 - Yaş sınırı anketi: bütün içerik başlıkları "Yok", reklam kutusu
