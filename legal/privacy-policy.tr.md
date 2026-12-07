@@ -1,6 +1,6 @@
 # NeuroPeak Gizlilik Politikası
 
-**Son güncelleme:** 24 Ekim 2026
+**Son güncelleme:** 6 Aralık 2026
 
 NeuroPeak: IQ Arena ("uygulama"), zihinsel egzersiz ve eğlence amaçlı
 mini oyunlar ve testler sunar. Bu belge, uygulamanın hangi verileri
@@ -30,27 +30,38 @@ gönderilmez; uygulamayı silince gider.
 Uygulama bir Supabase veritabanına bağlı olduğunda aşağıdakiler
 rastgele kimliğinle birlikte gönderilir:
 
-| Veri                 | İçeriği                                                                                                                                                                                                                                              | Niçin                                                        |
-| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| Bildirim kimliği     | Bildirimleri açtıysan cihazının push token'ı, platformu ve dili                                                                                                                                                                                      | Hatırlatma gönderebilmek                                     |
-| Onboarding cevapları | Yaş **aralığı** (doğum tarihi değil), odak alanları, günlük hedef, zorlandığın alan, egzersiz alışkanlığı, bildirim izni                                                                                                                             | Günlük planı ve başlangıç zorluğunu kurmak                   |
-| Test sonuçları       | Test kimliği, ham puan, IQ puanı, yüzdelik, doğru/cevaplanan soru sayısı, alt boyut puanları, süre, tarih                                                                                                                                            | Sonuç geçmişini göstermek, puanı yaş grubuyla karşılaştırmak |
-| İlerleme             | XP, seviye, seri gün sayısı, en uzun seri, son etkin gün, seri dondurma hakkı                                                                                                                                                                        | Cihaz değiştirsen de ilerlemenin kaybolmaması                |
-| Kullanım olayları    | Olayın adı (uygulama açılışı, test başlatma/bitirme, oyun bitirme, paywall görüntüleme, reklam izleme), olayla gelen alanlar (oyun kimliği, kategori, zorluk, seviye, test kimliği, IQ puanı, doğru sayısı), platform (iOS/Android) ve zaman damgası | Hangi oyunların oynandığını, nerede takılındığını görmek     |
+| Veri                 | İçeriği                                                                                                                                                                                                                                                                                                                                                           | Niçin                                                        |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Bildirim kimliği     | Bildirimleri açtıysan cihazının push token'ı, platformu ve dili                                                                                                                                                                                                                                                                                                   | Hatırlatma gönderebilmek                                     |
+| Onboarding cevapları | Yaş **aralığı** (doğum tarihi değil), odak alanları, günlük hedef, zorlandığın alan, egzersiz alışkanlığı, bildirim izni                                                                                                                                                                                                                                          | Günlük planı ve başlangıç zorluğunu kurmak                   |
+| Test sonuçları       | Test kimliği, ham puan, IQ puanı, yüzdelik, doğru/cevaplanan soru sayısı, alt boyut puanları, süre, tarih                                                                                                                                                                                                                                                         | Sonuç geçmişini göstermek, puanı yaş grubuyla karşılaştırmak |
+| Ülke                 | Cihazının bölge ayarından okunan iki harfli ülke kodu (TR, DE gibi) — konum servisi kullanılmaz, konum izni istenmez                                                                                                                                                                                                                                              | Ülke sıralamasını gösterebilmek                              |
+| Abonelik             | Hangi ürünü aldığın, aboneliğin durumu, bitiş tarihi, deneme sürümü olup olmadığı                                                                                                                                                                                                                                                                                 | PRO erişimini sunucuda da tanıyabilmek                       |
+| İlerleme             | XP, seviye, seri gün sayısı, en uzun seri, son etkin gün, seri dondurma hakkı                                                                                                                                                                                                                                                                                     | Cihaz değiştirsen de ilerlemenin kaybolmaması                |
+| Kullanım olayları    | Olayın adı (uygulama açılışı, onboarding, test başlatma/bitirme, oyun başlatma/bitirme, paywall görüntüleme/kapatma, satın alma başlatma/tamamlama, reklam izleme, rozet kazanma, lige yükselme, bildirime dokunma), olayla gelen alanlar (oyun kimliği, kategori, zorluk, seviye, test kimliği, IQ puanı, doğru sayısı), platform (iOS/Android) ve zaman damgası | Hangi oyunların oynandığını, nerede takılındığını görmek     |
 
-Bu kayıtların hiçbirinde ad, e-posta, telefon numarası, konum, rehber,
-fotoğraf ya da cihaz kimliği yoktur.
+Bu kayıtların hiçbirinde ad, e-posta, telefon numarası, rehber,
+fotoğraf ya da cihaz kimliği yoktur. Saklanan tek yer bilgisi
+yukarıdaki ülke kodudur; sokak, şehir ya da koordinat düzeyinde bir
+konum hiçbir zaman toplanmaz.
 
 ### 3. Üçüncü taraf servisler
 
 - **Google AdMob** — reklamlar açıkken. Reklam göstermek ve ölçmek
-  için Google kendi verilerini toplar (cihaz türü, yaklaşık konum,
-  reklam kimliği gibi). iOS'ta izleme izni istenir; reddedersen
-  reklamlar kişiselleştirilmez ve uygulamanın hiçbir özelliği
-  kapanmaz. Google'ın politikası:
+  için Google kendi verilerini toplar (cihaz türü, IP'den çıkarılan
+  yaklaşık konum, cihaz kimliği gibi). **Reklamlar her zaman
+  kişiselleştirilmemiş isteniyor**, yani seni uygulamalar arasında
+  izleyen bir reklam profili kurulmuyor. Bu yüzden iOS'ta izleme
+  izni (App Tracking Transparency) hiç sorulmuyor. Avrupa Ekonomik
+  Alanı, Birleşik Krallık ve düzenlemeli ABD eyaletlerinde reklam
+  istemenin tek koşulu Google'ın onay formunda verdiğin cevap; onay
+  yoksa reklam istenmiyor. Google'ın politikası:
   <https://policies.google.com/privacy>
 - **RevenueCat** — abonelik açıkken. Satın alma durumunu doğrulamak
-  için mağazadan gelen abonelik bilgilerini işler.
+  için mağazadan gelen abonelik bilgilerini işler ve durum
+  değiştiğinde sunucumuza bildirir; biz de aboneliğin durumunu
+  yukarıdaki tabloda yazdığı kadarıyla saklarız. Kart bilgisi ya da
+  ödenen tutar bize hiç gelmez.
   <https://www.revenuecat.com/privacy>
 - **Apple App Store / Google Play** — satın almayı sen mağazada
   yaparsın; kart bilgilerini biz görmeyiz.
@@ -69,9 +80,10 @@ Bildirimleri kapattığında kayıt silinmez, pasife alınır: aynı cihazı
 yeniden açtığında tanıyabilmek için. Kaydın tamamen silinmesini
 istersen hesabını silmen yeterli; bildirim kimliği de onunla gider.
 
-**Bu sürümde henüz bildirim gönderilmiyor:** kimlik saklanıyor ama
-gönderim altyapısı kurulmadı. Gönderim başladığında bu belge
-güncellenecek ve üstündeki tarih değişecek.
+Bir hatırlatma gönderdiğimizde, bildirimin sana ulaşıp ulaşmadığını
+ve dokunup dokunmadığını kaydediyoruz. Kaydedilen şey o bildirimin
+kimliği ve zamanı; bildirimin içeriği ya da ne yaptığın değil. Bunu
+yalnızca gereksiz bildirim göndermemek için tutuyoruz.
 
 ## Yapmadıklarımız
 

@@ -143,7 +143,7 @@
       </header>
       <main>
         <h1>NeuroPeak Privacy Policy</h1>
-        <p><strong>Last updated:</strong> 24 October 2026</p>
+        <p><strong>Last updated:</strong> 6 December 2026</p>
         <p>
           NeuroPeak: IQ Arena (the &quot;app&quot;) offers mini games and tests for mental exercise
           and entertainment. This document explains what the app collects, why, and how long it is
@@ -208,6 +208,22 @@
               <td>To show your history and compare with your age group</td>
             </tr>
             <tr>
+              <td>Country</td>
+              <td>
+                The two-letter country code read from your device&#39;s region setting (TR, DE and
+                so on) — no location service is used and no location permission is asked for
+              </td>
+              <td>To show the country leaderboard</td>
+            </tr>
+            <tr>
+              <td>Subscription</td>
+              <td>
+                Which product you bought, the state of the subscription, its expiry date, and
+                whether it is a trial
+              </td>
+              <td>So PRO access is recognised on the server too</td>
+            </tr>
+            <tr>
               <td>Progress</td>
               <td>
                 XP, level, current streak, longest streak, last active day, streak freezes left
@@ -217,30 +233,39 @@
             <tr>
               <td>Usage events</td>
               <td>
-                Event name (app open, test start/finish, game finish, paywall view, ad watched), the
-                fields that come with it (game id, category, difficulty, level, test id, IQ score,
-                correct count), platform (iOS/Android) and a timestamp
+                Event name (app open, onboarding, test start/finish, game start/finish, paywall
+                view/dismiss, purchase start/complete, ad watched, badge earned, league promotion,
+                notification tapped), the fields that come with it (game id, category, difficulty,
+                level, test id, IQ score, correct count), platform (iOS/Android) and a timestamp
               </td>
               <td>To see which games get played and where people get stuck</td>
             </tr>
           </tbody>
         </table>
         <p>
-          None of these records contain a name, email, phone number, location, contacts, photos, or
-          a device identifier.
+          None of these records contain a name, email, phone number, contacts, photos, or a device
+          identifier. The only place information stored is the country code above; location at
+          street, city or coordinate level is never collected.
         </p>
         <h3>3. Third-party services</h3>
         <ul>
           <li>
             <strong>Google AdMob</strong> — when ads are on. Google collects its own data to serve
-            and measure ads (device type, approximate location, advertising identifier and similar).
-            On iOS you are asked for tracking permission; if you decline, ads are not personalised
-            and no feature of the app is withheld. Google&#39;s policy:
+            and measure ads (device type, approximate location derived from your IP address, device
+            identifier and similar).
+            <strong>Ads are always requested without personalisation</strong>, so no advertising
+            profile that follows you between apps is built. That is why iOS never asks you for
+            tracking permission (App Tracking Transparency). In the European Economic Area, the
+            United Kingdom and regulated US states, the only thing that decides whether ads are
+            requested is your answer in Google&#39;s consent form; without consent, no ad is
+            requested. Google&#39;s policy:
             <a href="https://policies.google.com/privacy">https://policies.google.com/privacy</a>
           </li>
           <li>
             <strong>RevenueCat</strong> — when subscriptions are on. Processes the subscription
-            information that comes from the store to verify your purchase.
+            information that comes from the store to verify your purchase, and tells our server when
+            that state changes; we then store the state of the subscription, no more than the table
+            above describes. Your card details and the amount you paid never reach us.
             <a href="https://www.revenuecat.com/privacy">https://www.revenuecat.com/privacy</a>
           </li>
           <li>
@@ -265,9 +290,9 @@
           deleting your account removes the push token with it.
         </p>
         <p>
-          <strong>This release does not send notifications yet:</strong> the token is stored but the
-          sending infrastructure is not in place. When sending begins, this document will be updated
-          and the date at the top will change.
+          When we do send a reminder, we record whether it reached you and whether you tapped it.
+          What is recorded is that notification&#39;s id and the time; not its content and not what
+          you did next. We keep it only to avoid sending notifications nobody wants.
         </p>
         <h2>What we do not do</h2>
         <ul>

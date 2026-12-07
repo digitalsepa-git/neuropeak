@@ -18,7 +18,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 OUT="$ROOT/docs"
 MODE="${1:-write}"
 
-MANAGED=(index.html .nojekyll privacy terms en)
+MANAGED=(index.html .nojekyll privacy terms support en)
 
 WORK_DIR="$(mktemp -d)"
 TMP="$WORK_DIR/docs"
