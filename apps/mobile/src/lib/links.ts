@@ -13,8 +13,16 @@
 export const PRIVACY_URL = 'https://digitalsepa-git.github.io/neuropeak/privacy/';
 export const TERMS_URL = 'https://digitalsepa-git.github.io/neuropeak/terms/';
 
-/** Destek kutusu; mağaza kaydındaki adresle aynı olmalı. */
-export const SUPPORT_EMAIL = 'destek@neuropeak.app';
+/**
+ * Destek kutusu; mağaza kaydındaki adresle aynı olmalı.
+ *
+ * Burada bir süre `destek@neuropeak.app` yazdı ama o alan adı hiç
+ * alınmamıştı: MX kaydı olmayan bir adrese yazılan mektup geri
+ * döner, yani destek kutusu sessizce kapalıydı. Markaya uyan bir
+ * adres isteniyorsa önce alan adı alınmalı; alınmadan burayı
+ * "düzeltmek" aynı sessiz arızayı geri getirir.
+ */
+export const SUPPORT_EMAIL = 'digitalsepa@gmail.com';
 
 /**
  * Destek e-postası; kullanıcı kimliği gövdede.

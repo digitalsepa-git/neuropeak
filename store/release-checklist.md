@@ -4,36 +4,42 @@ Kodla yapılabilecek her şey yapıldı. Kalanlar senin hesaplarını
 istiyor: App Store Connect kaydı, mağaza metinleri ve anketler.
 
 Supabase artık bağlı; kalanların hepsi Apple tarafında.
-**Apple üyeliği** olmadan TestFlight'a yükleme yapılamaz.
 
 ---
 
-## Yayından önce kapatılması şart olan üç şey
+## Destek adresi: `digitalsepa@gmail.com`
 
-İlk TestFlight derlemesi (1.0.0, build 3) bunlar **olmadan** çıktı;
-bilerek, inceleme için değişken sayısını azaltmak ve zinciri erken
-görmek için. **Üçü de kapandı.** Ama 3 Kasım 2026'daki son üretim
-derlemesi (build 7) de üçünü taşımıyordu; değişkenler ondan sonra
-tanımlandı. Yani üçünün birden içinde olduğu ilk derleme 5 Aralık
-2026'da başlatıldı ve EAS günlüğü dokuz değişkeni de yüklediğini
-söylüyor.
+**`neuropeak.app` hiç alınmamıştı.** 7 Aralık 2026'da bakıldı: alan
+adının ne NS ne de SOA kaydı var. Metinlerde yazılı olan
+`destek@neuropeak.app` bu yüzden mektup alamıyordu — MX kaydı olmayan
+bir adrese yazılan her mektup geri döner. Yani destek kutusu
+görünürde vardı, gerçekte kapalıydı: kullanıcı ulaşamaz, Apple
+inceleme sırasında yazarsa o da ulaşamaz, ve alan adını sonradan
+başkası alırsa veri silme talepleri ona gider.
 
-1. ~~**Supabase bağlı olacak.**~~ 5 Aralık 2026'da proje Pro'ya
-   geçti, on bir migration ve içerik uygulandı, yönetici hesabı
-   açıldı. → madde 1.
-2. ~~**Satın alma çalışacak.**~~ Ürünler, RevenueCat kurulumu ve
-   `EXPO_PUBLIC_REVENUECAT_IOS_KEY` tamam. Geriye App Store
-   Connect'in istediği paywall ekran görüntüsü kaldı. → madde 4.
-3. ~~**Reklamlar olacak.**~~ Altı AdMob kimliği de EAS'te. Reklamlar
-   yine de hemen akmaya başlamayacak: ödeme profili ve mağaza
-   bağlantısı bekliyor, ama bunlar incelemeyi engellemiyor.
-   → madde 5.
+Alan adı almaya gerek görülmedi. Apple'ın **zorunlu** tuttuğu iki
+adres — gizlilik politikası ve destek sayfası — zaten GitHub
+Pages'te çalışıyor; e-postanın kendi alan adında olması hiçbir yerde
+şart değil. Adres çalışan bir kutuya çevrildi ve dokuz yerde
+değişti: `links.ts`, site üreticisinin altlığı
+(`scripts/build-legal-site.mjs`), iki gizlilik politikası, iki
+kullanım şartı, iki destek sayfası, iki mağaza metni.
 
-Dokuz ortam değişkeni üç ortamda da (production, preview,
-development) eksiksiz. Hangi ortamın kullanılacağı artık
-`eas.json`'da her profilde açıkça yazıyor; eskiden EAS bunu
-çıkarsıyordu ve yalnızca `production-simulator` profilinde yazılıydı. `.env` git tarafından yok sayıldığı için bulut derlemesine
-ulaşmıyor; belirleyici olan EAS'teki değerler.
+Altlık markdown'da değil üretici betikte duruyordu; yalnızca
+`legal/` altında arayan biri onu kaçırır ve site eski adresle
+yayımlanmaya devam ederdi.
+
+**Bu bir derleme daha istiyor.** 11. derlemenin içinde eski adres
+gömülü: Ayarlar → E-posta Desteği ölü bir adrese taslak açıyor.
+Adres değişikliği uygulamaya ancak yeni derlemeyle girer, o yüzden
+mağazaya giden derleme 12 ya da sonrası olmalı.
+
+İleride markaya uyan bir adres istenirse sıra şu: önce `neuropeak.app`
+alınır, sonra e-posta yönlendirme kurulur (Cloudflare Email Routing
+ücretsiz), en son adres bu dokuz yerde değişir ve yeni derleme
+çıkar. Yayın için gerekmiyor.
+
+---
 
 ## Kodda hazır olanlar
 
@@ -104,7 +110,8 @@ kullanıyorsa orada görünüyor; panel bunu kendi altında yazıyor.
 sayılıyor ki pay sessizce şişmesin.
 
 Bu alan **yeni bir derleme ister**: 8. derleme ülkeyi yazmıyor, o
-yüzden bugünkü kayıtların hepsi "bilinmiyor".
+yüzden o derlemeden gelen kayıtların hepsi "bilinmiyor". 11. derleme
+(1.0.0, 6 Aralık 2026) ülkeyi yazan ilk üretim derlemesi.
 
 **Yetki nerede duruyor.** Panelde `service_role` anahtarı yok; her
 sorgu yöneticinin kendi oturumuyla gidiyor ve izin RLS'te yazılı.
@@ -128,7 +135,8 @@ yani bir migration ilkeyi gevşetirse CI düşüyor.
 
 ### Belgeler
 
-- `legal/` — gizlilik politikası ve kullanım şartları, iki dilde.
+- `legal/` — gizlilik politikası, kullanım şartları ve destek
+  sayfası, iki dilde.
 - `store/listing/{tr,en}.md` — mağaza metinleri.
 - `store/app-privacy.md` — Apple'ın App Privacy anketinin yanıtları,
   hangi kodun hangi veriyi gönderdiğiyle birlikte.
@@ -197,12 +205,19 @@ destekliyor.
 
 `legal/` altındaki belgeler artık bir siteye dönüşüyor:
 `scripts/build-legal-site.sh` onları `docs/` altına yazıyor, GitHub
-Pages de `main` dalının o klasörünü sunuyor. Dört sayfa, iki dil:
+Pages de `main` dalının o klasörünü sunuyor. Altı sayfa, iki dil:
 
 - <https://digitalsepa-git.github.io/neuropeak/privacy/>
 - <https://digitalsepa-git.github.io/neuropeak/terms/>
+- <https://digitalsepa-git.github.io/neuropeak/support/>
 - <https://digitalsepa-git.github.io/neuropeak/en/privacy/>
 - <https://digitalsepa-git.github.io/neuropeak/en/terms/>
+- <https://digitalsepa-git.github.io/neuropeak/en/support/>
+
+Destek sayfası App Store Connect'in **Support URL** alanı için var:
+Apple o alana e-posta adresi kabul etmiyor, sayfa istiyor. Sayfa da
+destek adresini veriyor — o yüzden yukarıdaki alan adı meselesi bu
+sayfayı da etkiliyor.
 
 Belgeler değişirse CI uyarıyor (`npm run legal:check`); siteyi
 yeniden üretmek için `npm run legal:build`.
@@ -212,16 +227,16 @@ o yüzden bu adres **Pages açık kaldığı sürece** geçerli. Alan adı
 alınırsa Pages'e özel alan adı tanımlanır ve `links.ts` ile mağaza
 metinlerindeki adresler `https://neuropeak.app/...` olur.
 
-`destek@neuropeak.app` kutusu hâlâ açılmadı; şu an yalnızca
-`links.ts`, site altlığı ve mağaza metinlerinde yazılı.
+Destek adresi artık `digitalsepa@gmail.com`; neden ve nasıl
+kurulacağı en üstteki bölümde.
 
 ### 3. Apple Developer Program
 
-- Üyelik (yıllık ücretli) ve App Store Connect erişimi.
-- App Store Connect'te `com.neuropeak.iqarena` kimliğiyle uygulama
-  kaydı.
-- `eas.json` içindeki `ascAppId` ve `appleTeamId` yer tutucularını
-  gerçek değerlerle doldur.
+- ~~Üyelik ve App Store Connect erişimi.~~ **Tamam.**
+- ~~`com.neuropeak.iqarena` kimliğiyle uygulama kaydı.~~ **Tamam.**
+- ~~`eas.json` içindeki `ascAppId` ve `appleTeamId`.~~ **Tamam** —
+  takım `2SH6N4AK3P`, uygulama `6828420507`. `eas submit` artık
+  soru sormadan çalışır.
 
 ### 4. Abonelik ürünleri — **kuruldu**
 
@@ -428,7 +443,7 @@ TestFlight'ta doldurulacaklar:
 
 - **Beta App Description** — `store/listing/tr.md` içindeki promosyon
   metni yeterli.
-- **Feedback Email** — `destek@neuropeak.app`.
+- **Feedback Email** — `digitalsepa@gmail.com`.
 - **Beta App Review Information** — test hesabı gerekmiyor; uygulama
   hesapsız çalışıyor. Not alanına şunu yazmak incelemeyi hızlandırır:
   _"Uygulama hesap gerektirmez. Temel IQ Testi ücretsizdir ve
@@ -437,6 +452,10 @@ TestFlight'ta doldurulacaklar:
 ### 7. Mağaza kaydı
 
 - `store/listing/{tr,en}.md` metinlerini App Store Connect'e aktar.
+  Sayılar ve oyun adları katalogla birebir doğrulandı (7 Aralık 2026);
+  dipnottaki dağılım değişmediği sürece metne dokunmaya gerek yok.
+- **Support URL** alanına destek sayfasının adresini yaz, e-posta
+  değil: Apple o alanda e-posta kabul etmiyor.
 - `store/screenshots/{tr,en}/` içindeki altı görseli her dil için
   yükle (6.9", 1320×2868).
 - Yaş sınırı anketi: bütün içerik başlıkları "Yok", reklam kutusu

@@ -1,6 +1,6 @@
 # NeuroPeak Privacy Policy
 
-**Last updated:** 6 December 2026
+**Last updated:** 7 December 2026
 
 NeuroPeak: IQ Arena (the "app") offers mini games and tests for mental
 exercise and entertainment. This document explains what the app
@@ -105,7 +105,7 @@ your device goes when you delete the app.
 ## Exercising your rights
 
 Because there is no account, we find your data by your random
-identifier. Write to <destek@neuropeak.app> to request a copy or
+identifier. Write to <digitalsepa@gmail.com> to request a copy or
 deletion; the **Settings → Email support** row in the app opens that
 address. We answer within 30 days. If we do not know your random
 identifier we may not be able to match the data — and if you have
@@ -125,4 +125,4 @@ significant change we will also tell you inside the app.
 
 ## Contact
 
-<destek@neuropeak.app>
+<digitalsepa@gmail.com>

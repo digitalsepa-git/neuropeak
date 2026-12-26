@@ -128,10 +128,12 @@ doldurulacak sütun sağdaki.
   tarihi değil. Serbest metin alanı yok; bütün cevaplar sabit
   seçeneklerden.
 
-## Tartışmalı iki satır
+## Karara bağlanan iki satır
 
-Bu ikisi kodun söylediğiyle kapanmıyor; karar senin. İkisi için de
-seçilen cevap yukarıdaki tabloda duruyor, alternatifi burada.
+Bu ikisi kodun söylediğiyle kapanmıyordu. **7 Aralık 2026'da ikisi de
+karara bağlandı**; seçilen cevaplar yukarıdaki tabloda duruyor,
+gerekçe ve alternatif burada. Karar yeniden açılırsa bu bölüm ve
+tablo birlikte değişmeli.
 
 ### 1. Device ID "izleme için mi?" — SDK "evet" diyor, biz "hayır"
 
@@ -154,9 +156,22 @@ görünecek. Bugüne kadar bunun tek başına ret gerekçesi olduğu
 görülmedi; anket uygulamayı, rapor SDK'yı tarif ediyor. Yine de
 inceleme bunu sorarsa cevap yukarıdaki iki madde.
 
-Bunu değiştirmek istersen tek tutarlı yol: kişiselleştirilmiş
-reklama geçmek, `userTrackingUsageDescription`'ı geri koymak, ATT
-istemini göstermek ve ankette izleme = **evet** demek. O zaman
+**Karar: böyle kalıyor.** Gerekçe, yukarıdaki iki maddenin
+üstüne:
+
+- İlk sürümde kişiselleştirilmiş reklamın getireceği fark
+  varsayımsal; kullanıcı yok. ATT'ye izin verme oranı sektörde
+  üçte birin altında, yani kazancın büyük kısmı zaten gelmiyor.
+- Buna karşılık ATT istemi, hesap bile açmayan bir beyin oyunu
+  uygulamasının ilk dakikasına izin ekranı koyuyor ve gizlilik
+  kartını üç satır kabartıyor.
+- Karar tek yönlü değil: sonradan ATT eklemek bir sürüm meselesi,
+  eklendikten sonra geri almak ise kullanıcıya verilmiş bir sözü
+  geri almak olur.
+
+Değiştirmek istersen tek tutarlı yol: kişiselleştirilmiş reklama
+geçmek, `userTrackingUsageDescription`'ı geri koymak, ATT istemini
+göstermek ve ankette izleme = **evet** demek. O zaman
 `legal/privacy-policy.*.md` de değişmeli.
 
 ### 2. `concern` cevabı sağlık verisi mi?
@@ -171,7 +186,8 @@ sağlık kaydı değil; uygulamada hiçbir yerde tanı, ölçüm ya da sağlık
 çıkarımı olarak kullanılmıyor ve testlerin klinik araç olmadığı hem
 uygulamada hem mağaza metninde yazılı.
 
-Karşı görüş: kullanıcının kendi bildirdiği bir bilişsel şikâyet,
+**Karar: `Other Data` altında kalıyor.** Karşı görüş de yazılı
+dursun: kullanıcının kendi bildirdiği bir bilişsel şikâyet,
 Apple'ın "user provided health data" tanımına çekilebilir. Daha
 temkinli davranmak istersen **Health & Fitness → Health** satırını
 "toplanıyor / App Functionality / kimliğe bağlı: evet / izleme:
